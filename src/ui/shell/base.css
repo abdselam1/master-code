@@ -1,0 +1,115 @@
+/**
+ * الرُّقَم — الأساس البصري العام
+ * 🅴 الوكيل ٥
+ *
+ * RTL أصيل من الجذر. لا خصائص فيزيائية (left/right) — خصائص منطقية فقط.
+ * الاستثناء الوحيد المسموح: داخل إطار المحرر LTR (ملفات اللوح).
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(11, 29, 58, 0.5) 0%, transparent 60%),
+    radial-gradient(90% 70% at 50% 110%, rgba(50, 42, 34, 0.6) 0%, transparent 55%),
+    var(--clr-basalt-950);
+  color: var(--clr-sand-100);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* قماش العالم — ملك الوكيل ١ */
+#alam {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-world);
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* وعاء الواجهة — ملك الوكيل ٥ */
+#wajiha {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none; /* العناصر الداخلية تعيد تفعيلها */
+}
+
+#wajiha > * {
+  pointer-events: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--clr-sand-100);
+  line-height: 1.4;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  min-inline-size: var(--touch-min);
+  min-block-size: var(--touch-min);
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--clr-gold-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
+
+::selection {
+  background: var(--clr-gold-700);
+  color: var(--clr-sand-100);
+}
+
+/* شريط تمرير أثري */
+::-webkit-scrollbar {
+  inline-size: 10px;
+  block-size: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--clr-basalt-900);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--clr-stone-line);
+  border-radius: 5px;
+}
+
+/* للاستخدام مع قارئات الشاشة فقط */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
