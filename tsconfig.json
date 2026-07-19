@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["vite/client", "vitest/globals"],
+    "baseUrl": ".",
+    "paths": {
+      "@contracts": ["src/contracts/index.ts"],
+      "@core/*": ["src/core/*"],
+      "@world/*": ["src/world/*"],
+      "@tongues/*": ["src/tongues/*"],
+      "@spellsys/*": ["src/spellsys/*"],
+      "@curriculum/*": ["src/curriculum/*"],
+      "@combat/*": ["src/combat/*"],
+      "@ui/*": ["src/ui/*"],
+      "@i18n/*": ["src/i18n/*"]
+    }
+  },
+  "include": ["src", "tests"]
+}
