@@ -101,6 +101,22 @@ button:focus-visible,
   border-radius: 5px;
 }
 
+/* زر فتح اللوح المؤقت (يزول حين يصبح اللوح جزءًا من العالم المجسّم) */
+.hud-open-tablet {
+  position: fixed;
+  inset-block-end: var(--sp-4);
+  inset-inline-start: var(--sp-4);
+  z-index: var(--z-hud);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--clr-gold-300);
+  background: rgba(29, 23, 18, 0.8);
+  border: 1px solid var(--clr-gold-700);
+  border-radius: var(--radius-m);
+  padding-inline: var(--sp-4);
+  box-shadow: var(--glow-gold);
+}
+
 /* للاستخدام مع قارئات الشاشة فقط */
 .sr-only {
   position: absolute;

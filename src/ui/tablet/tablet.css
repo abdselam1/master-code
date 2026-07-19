@@ -1,0 +1,518 @@
+/**
+ * اللَّوح — كساء الحجر — 🅴 الوكيل ٥
+ *
+ * لوح حجري يرتفع من الأرض: حواف منقوشة، خلفية شبه شفافة
+ * (العالم يُرى خلفه)، ذهب للنقش وفيروز لفضاء الشيفرة.
+ */
+
+.tablet {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-tablet);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ── الصفيحة الحجرية ─────────────────────────────── */
+
+.tablet__slab {
+  pointer-events: auto;
+  inline-size: min(100%, 760px);
+  max-block-size: 62dvh;
+  display: flex;
+  flex-direction: column;
+  border-start-start-radius: var(--radius-l);
+  border-start-end-radius: var(--radius-l);
+  border: 1px solid var(--clr-stone-line);
+  border-block-end: none;
+  background:
+    linear-gradient(175deg, rgba(50, 42, 34, 0.66) 0%, rgba(29, 23, 18, 0.82) 30%, rgba(20, 16, 12, 0.9) 100%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow: var(--shadow-raise), 0 -2px 30px rgba(227, 180, 92, 0.07);
+  transform: translateY(108%);
+  transition: transform var(--dur-rise) var(--ease-stone);
+  position: relative;
+  overflow: hidden;
+}
+
+.tablet.is-open .tablet__slab {
+  transform: translateY(0);
+}
+
+/* حافة منقوشة: إطار محفور مزدوج + شريط زخرفة معيّنات */
+.tablet__slab::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(227, 180, 92, 0.18);
+  border-radius: calc(var(--radius-l) - 6px);
+  pointer-events: none;
+}
+
+.tablet__slab::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    rgba(227, 180, 92, 0.35) 8px 12px,
+    transparent 12px 20px
+  );
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── الرأس ───────────────────────────────────────── */
+
+.tablet__header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+}
+
+.tablet__title {
+  font-size: 1.35rem;
+  color: var(--clr-gold-300);
+  text-shadow: 0 0 18px var(--clr-gold-glow);
+}
+
+.tablet__layers {
+  display: flex;
+  gap: var(--sp-1);
+  margin-inline-start: var(--sp-3);
+}
+
+.tablet__layerbtn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border-radius: var(--radius-s);
+  border: 1px solid transparent;
+  color: var(--clr-sand-500);
+  font-size: 0.82rem;
+  transition: color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.tablet__layerbtn:hover {
+  color: var(--clr-sand-200);
+}
+
+.tablet__layerbtn.is-active {
+  color: var(--clr-gold-300);
+  border-color: var(--clr-gold-700);
+  box-shadow: var(--glow-gold);
+  background: rgba(227, 180, 92, 0.08);
+}
+
+.tablet__layericon {
+  font-size: 1.05rem;
+}
+
+.tablet__close {
+  margin-inline-start: auto;
+  color: var(--clr-sand-500);
+  font-size: 1.1rem;
+  border-radius: var(--radius-s);
+}
+
+.tablet__close:hover {
+  color: var(--clr-sand-100);
+}
+
+/* ── الحكاية ─────────────────────────────────────── */
+
+.tablet__brief {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--clr-sand-200);
+  padding-inline: var(--sp-5);
+  padding-block-end: var(--sp-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* ── الجسم ───────────────────────────────────────── */
+
+.tablet__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-4);
+  position: relative;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* إطار الشيفرة LTR — فضاء مميّز بارد داخل الحجر الدافئ */
+.tablet-editor-frame {
+  background: rgba(15, 12, 9, 0.72);
+  border: 1px solid var(--clr-turq-500);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-inset-carve), 0 0 0 1px rgba(70, 184, 173, 0.12);
+  block-size: 100%;
+  min-block-size: 120px;
+  overflow: hidden;
+}
+
+/* ── الطبقة ١: البلاطات ──────────────────────────── */
+
+.tablet-layer1 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  block-size: 100%;
+}
+
+.tablet-layer1__board {
+  flex: 1;
+  min-block-size: 90px;
+  border-radius: var(--radius-m);
+  border: 1px dashed var(--clr-stone-line);
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  overflow-y: auto;
+}
+
+.tablet-layer1__empty {
+  margin: auto;
+  color: var(--clr-sand-700);
+  font-size: 0.9rem;
+}
+
+.tablet-layer1__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-block-size: var(--touch-min);
+  padding: var(--sp-1);
+  border-radius: var(--radius-s);
+  margin-inline-start: calc(var(--row-indent, 0) * 28px);
+  position: relative;
+  transition: background var(--dur-fast);
+}
+
+.tablet-layer1__row.is-active {
+  background: rgba(227, 180, 92, 0.06);
+  outline: 1px dashed var(--clr-gold-700);
+}
+
+/* خط الربط المضيء للصف المُزاح — التداخل يُرى عينًا */
+.tablet-layer1__row.is-nested::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -16px;
+  inset-block: -4px 50%;
+  inline-size: 12px;
+  border-inline-start: 2px solid var(--clr-turq-400);
+  border-block-end: 2px solid var(--clr-turq-400);
+  border-end-start-radius: 8px;
+  box-shadow: var(--glow-turq);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.tablet-layer1__rowctrl {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: auto;
+  opacity: 0.45;
+  transition: opacity var(--dur-fast);
+}
+
+.tablet-layer1__row:hover .tablet-layer1__rowctrl,
+.tablet-layer1__row.is-active .tablet-layer1__rowctrl {
+  opacity: 1;
+}
+
+.tablet-layer1__ctrlbtn {
+  color: var(--clr-sand-500);
+  font-size: 0.95rem;
+  border-radius: var(--radius-s);
+  min-inline-size: 36px;
+  min-block-size: 36px;
+}
+
+.tablet-layer1__ctrlbtn:hover {
+  color: var(--clr-gold-300);
+}
+
+.tablet-layer1__dropnew {
+  min-block-size: 26px;
+  border-radius: var(--radius-s);
+}
+
+.tablet-layer1__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border-block-start: 1px solid var(--clr-stone-line);
+}
+
+.tablet-layer1__tray.is-rejected {
+  animation: tile-reject 300ms ease;
+}
+
+@keyframes tile-reject {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* البلاطة الحجرية */
+.tablet-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-m);
+  background: linear-gradient(170deg, var(--clr-basalt-600), var(--clr-basalt-700) 80%);
+  border: 1px solid var(--clr-stone-line);
+  border-block-end-width: 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  color: var(--clr-sand-100);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  cursor: grab;
+  user-select: none;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.tablet-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), var(--glow-gold);
+}
+
+.tablet-tile:active {
+  cursor: grabbing;
+  transform: translateY(0);
+}
+
+.tablet-tile code {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  color: var(--clr-turq-300);
+  direction: ltr;
+}
+
+.tablet-tile--rune { border-block-end-color: var(--clr-gold-500); }
+.tablet-tile--action { border-block-end-color: var(--clr-turq-500); }
+.tablet-tile--value { border-block-end-color: var(--clr-sand-500); }
+.tablet-tile--name { border-block-end-color: var(--clr-sand-700); }
+
+.tablet-tile--raw {
+  border-style: dashed;
+  background: var(--clr-basalt-800);
+}
+
+.tablet-tile.is-placed {
+  cursor: pointer;
+}
+
+/* ── الطبقة ٢: الفراغات ──────────────────────────── */
+
+.tablet-layer2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  block-size: 100%;
+}
+
+.tablet-layer2__hint {
+  font-size: 0.82rem;
+  color: var(--clr-sand-700);
+}
+
+.tablet-layer2__frame {
+  flex: 1;
+  overflow: auto;
+}
+
+.tablet-layer2__code {
+  font-family: var(--font-code);
+  font-size: 15px;
+  color: var(--clr-sand-100);
+  padding: var(--sp-4);
+  line-height: 2.1;
+  white-space: pre;
+}
+
+/* الفراغ المحفور المتوهّج */
+.tablet-layer2__blank {
+  font-family: var(--font-code);
+  font-size: 15px;
+  color: var(--clr-gold-300);
+  background: rgba(227, 180, 92, 0.07);
+  border: none;
+  border-block-end: 2px solid var(--clr-gold-500);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  padding-inline: var(--sp-1);
+  text-align: center;
+  box-shadow: var(--shadow-inset-carve);
+  animation: blank-glow 2.2s ease-in-out infinite alternate;
+}
+
+.tablet-layer2__blank:focus {
+  outline: none;
+  border-block-end-color: var(--clr-gold-300);
+  box-shadow: var(--shadow-inset-carve), var(--glow-gold);
+  animation: none;
+}
+
+@keyframes blank-glow {
+  from { box-shadow: var(--shadow-inset-carve); }
+  to { box-shadow: var(--shadow-inset-carve), 0 0 10px var(--clr-gold-glow); }
+}
+
+/* ── شريط النص الحي ──────────────────────────────── */
+
+.tablet__live {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-2);
+  border-block-start: 1px solid var(--clr-stone-line);
+  background: rgba(15, 12, 9, 0.85);
+  padding: var(--sp-1) var(--sp-4);
+  min-block-size: 44px;
+}
+
+.tablet__livelabel {
+  font-size: 0.7rem;
+  color: var(--clr-sand-700);
+  writing-mode: horizontal-tb;
+  align-self: center;
+  white-space: nowrap;
+}
+
+.tablet__livecode {
+  flex: 1;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  color: var(--clr-turq-300);
+  white-space: pre;
+  overflow-x: auto;
+  align-self: center;
+  min-block-size: 1.2em;
+}
+
+/* ── شريط الرموز ─────────────────────────────────── */
+
+.tablet-symbols {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-3);
+  background: rgba(20, 16, 12, 0.9);
+  border-block-start: 1px solid var(--clr-stone-line);
+  overflow-x: auto;
+}
+
+.tablet-symbols__key {
+  font-family: var(--font-code);
+  font-size: 1.05rem;
+  color: var(--clr-sand-200);
+  background: var(--clr-basalt-700);
+  border: 1px solid var(--clr-stone-line);
+  border-block-end-width: 2px;
+  border-radius: var(--radius-s);
+  flex: 1;
+  max-inline-size: 64px;
+}
+
+.tablet-symbols__key:active {
+  background: var(--clr-basalt-600);
+  color: var(--clr-gold-300);
+}
+
+/* ── القدم: زر النقش ─────────────────────────────── */
+
+.tablet__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+}
+
+.tablet__save {
+  color: var(--clr-gold-400);
+  border: 1px solid var(--clr-gold-700);
+  border-radius: var(--radius-m);
+  padding-inline: var(--sp-4);
+  font-size: 0.92rem;
+  transition: box-shadow var(--dur-fast), color var(--dur-fast);
+}
+
+.tablet__save:hover {
+  color: var(--clr-gold-300);
+  box-shadow: var(--glow-gold);
+}
+
+.tablet__cast {
+  margin-inline-start: auto;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--clr-basalt-950);
+  background: linear-gradient(170deg, var(--clr-gold-300), var(--clr-gold-500) 85%);
+  border: 1px solid var(--clr-gold-700);
+  border-radius: var(--radius-m);
+  padding-inline: var(--sp-7);
+  padding-block: var(--sp-1);
+  box-shadow: var(--glow-gold), 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), filter var(--dur-fast);
+}
+
+.tablet__cast:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 22px var(--clr-gold-glow), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.tablet__cast:active {
+  transform: translateY(2px);
+}
+
+.tablet__cast:disabled {
+  filter: grayscale(0.6) brightness(0.7);
+  cursor: wait;
+}
+
+/* ── الجوال: اللوح في النصف السفلي والعالم مرئي فوقه ── */
+
+@media (max-width: 700px) {
+  .tablet__slab {
+    max-block-size: 58dvh;
+  }
+
+  .tablet__layerlabel {
+    display: none; /* أيقونات فقط — المساحة ضيقة */
+  }
+
+  .tablet__brief {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding-inline: var(--sp-4);
+  }
+
+  .tablet__body {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .tablet__cast {
+    flex: 1;
+    text-align: center;
+  }
+}
