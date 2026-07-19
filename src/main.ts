@@ -42,7 +42,7 @@ async function boot(): Promise<void> {
 
   // 7. الواجهة والصوت                 (الوكيل ٥)
   const { mountInterface } = await import('./ui/mount');
-  mountInterface({ root: wajiha, bus, intents });
+  await mountInterface({ root: wajiha, bus, intents });
 
   loading.done();
 }

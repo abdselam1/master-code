@@ -1,0 +1,205 @@
+/**
+ * الدِّيوان — رفّ المخطوطات — 🅴 الوكيل ٥
+ */
+
+.grimoire {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grimoire);
+  pointer-events: none;
+}
+
+.grimoire__panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(190deg, rgba(50, 42, 34, 0.97), rgba(20, 16, 12, 0.98));
+  border-inline-start: 1px solid var(--clr-stone-line);
+  box-shadow: var(--shadow-raise);
+  transform: translateX(-105%);
+  transition: transform var(--dur-med) var(--ease-stone);
+  pointer-events: auto;
+}
+
+/* RTL: اللوحة تنزلق من الحافة البدائية (اليمين) */
+[dir='rtl'] .grimoire__panel {
+  transform: translateX(105%);
+}
+
+.grimoire.is-open .grimoire__panel {
+  transform: translateX(0);
+}
+
+.grimoire__header {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: 1px solid var(--clr-stone-line);
+}
+
+.grimoire__title {
+  font-size: 1.3rem;
+  color: var(--clr-gold-300);
+  text-shadow: 0 0 16px var(--clr-gold-glow);
+}
+
+.grimoire__close {
+  margin-inline-start: auto;
+  color: var(--clr-sand-500);
+}
+
+.grimoire__close:hover {
+  color: var(--clr-sand-100);
+}
+
+/* ── الخانات الست ────────────────────────────────── */
+
+.grimoire__slots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4);
+  border-block-end: 1px solid var(--clr-stone-line);
+}
+
+.grimoire__slot {
+  min-block-size: var(--touch-min);
+  border: 1px dashed var(--clr-stone-line);
+  border-radius: var(--radius-s);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px;
+  color: var(--clr-sand-700);
+  font-size: 0.75rem;
+}
+
+.grimoire__slot.is-filled {
+  border-style: solid;
+  border-color: var(--clr-gold-700);
+  background: rgba(227, 180, 92, 0.07);
+  color: var(--clr-gold-300);
+  box-shadow: var(--glow-gold);
+}
+
+.grimoire__slotnum {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.grimoire__slotname {
+  font-size: 0.62rem;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── الرف ────────────────────────────────────────── */
+
+.grimoire__shelf {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.grimoire__empty {
+  margin-block-start: var(--sp-6);
+  text-align: center;
+  color: var(--clr-sand-700);
+  font-family: var(--font-display);
+}
+
+/* اللفافة */
+.grimoire__scroll {
+  border: 1px solid var(--clr-stone-line);
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(160deg, rgba(226, 211, 178, 0.06), transparent 45%),
+    var(--clr-basalt-800);
+  padding: var(--sp-3) var(--sp-4);
+  /* الوهج يخفت مع الزمن (نظام المراجعة) */
+  box-shadow: 0 0 calc(var(--glow, 1) * 14px) rgba(227, 180, 92, calc(var(--glow, 1) * 0.25));
+}
+
+.grimoire__scrollhead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.grimoire__scrollname {
+  font-size: 1.02rem;
+  color: var(--clr-sand-100);
+}
+
+.grimoire__scrollstats {
+  margin-inline-start: auto;
+  font-size: 0.72rem;
+  color: var(--clr-sand-700);
+}
+
+.grimoire__scrollcode {
+  margin-block-start: var(--sp-2);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  color: var(--clr-turq-300);
+  background: rgba(15, 12, 9, 0.6);
+  border-radius: var(--radius-s);
+  padding: var(--sp-2) var(--sp-3);
+  overflow-x: auto;
+  white-space: pre;
+  direction: ltr;
+  max-block-size: 7.5em;
+}
+
+.grimoire__scrollactions {
+  display: flex;
+  margin-block-start: var(--sp-2);
+}
+
+.grimoire__equip {
+  color: var(--clr-gold-400);
+  border: 1px solid var(--clr-gold-700);
+  border-radius: var(--radius-s);
+  padding-inline: var(--sp-3);
+  font-size: 0.85rem;
+}
+
+.grimoire__equip:hover:not(:disabled) {
+  color: var(--clr-gold-300);
+  box-shadow: var(--glow-gold);
+}
+
+.grimoire__equip.is-equipped {
+  background: rgba(227, 180, 92, 0.1);
+}
+
+.grimoire__equip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* زر فتح الديوان في الواجهة */
+.hud-open-grimoire {
+  position: fixed;
+  inset-block-end: var(--sp-4);
+  inset-inline-end: var(--sp-4);
+  z-index: var(--z-hud);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--clr-turq-300);
+  background: rgba(29, 23, 18, 0.8);
+  border: 1px solid var(--clr-turq-500);
+  border-radius: var(--radius-m);
+  padding-inline: var(--sp-4);
+  box-shadow: var(--glow-turq);
+}

@@ -30,6 +30,8 @@ export interface TabletOptions {
   onEditingFocusChange(focused: boolean): void;
   onTilePlaced?(): void;
   onTileRejected?(): void;
+  /** يُستدعى عند كل تعديل للحل (لإخفاء الوَصْم عند الإصلاح) */
+  onSourceChanged?(): void;
 }
 
 export interface Tablet {
@@ -43,6 +45,8 @@ export interface Tablet {
   buildSpell(): Spell;
   /** جسم اللوح — تعلّق عليه بطاقة الوَصْم (المهمة ٣) */
   body: HTMLElement;
+  /** عنصر السطر المرئي في الطبقة الحالية — لشقّه عند الوَصْم */
+  lineElement(lineNo: number): HTMLElement | null;
   setBusy(busy: boolean): void;
   destroy(): void;
 }
@@ -227,7 +231,10 @@ export function createTablet(opts: TabletOptions): Tablet {
     opts.onEditingFocusChange(false);
   }
 
-  model.onSource(() => refreshLive());
+  model.onSource(() => {
+    refreshLive();
+    opts.onSourceChanged?.();
+  });
   model.onLayer((layer) => applyLayer(layer));
   applyLayer(model.getLayer());
   refreshLive();
@@ -242,6 +249,19 @@ export function createTablet(opts: TabletOptions): Tablet {
     getSource: () => model.getSource(),
     buildSpell,
     body,
+    lineElement(lineNo: number): HTMLElement | null {
+      const layer = model.getLayer();
+      if (layer === 3) {
+        return (l3.el.querySelectorAll('.cm-line')[lineNo - 1] as HTMLElement | undefined) ?? null;
+      }
+      if (layer === 1) {
+        return (
+          (l1.el.querySelectorAll('.tablet-layer1__row')[lineNo - 1] as HTMLElement | undefined) ??
+          null
+        );
+      }
+      return null; // الطبقة ٢: القالب كتلة واحدة — البطاقة تكفي
+    },
     setBusy(busy: boolean): void {
       castBtn.disabled = busy;
       castBtn.textContent = busy ? t('tablet.casting') : t('tablet.cast');

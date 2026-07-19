@@ -1,0 +1,141 @@
+/**
+ * الوَصْم — الشق والبطاقة — 🅴 الوكيل ٥
+ * جمر لا أحمر إنذاري: الخطأ وحش يُفهم، لا صفعة.
+ */
+
+/* السطر المُصاب يتشقّق */
+.wasm-cracked-line {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      105deg,
+      transparent 0 14px,
+      rgba(226, 101, 58, 0.14) 14px 15px,
+      transparent 15px 30px
+    ),
+    rgba(226, 101, 58, 0.07) !important;
+  box-shadow: inset 0 0 12px rgba(226, 101, 58, 0.25);
+  animation: crack-pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes crack-pulse {
+  from { box-shadow: inset 0 0 8px rgba(226, 101, 58, 0.18); }
+  to { box-shadow: inset 0 0 16px rgba(226, 101, 58, 0.4); }
+}
+
+/* البطاقة تصعد من الشق */
+.wasm-card {
+  position: absolute;
+  inset-inline: var(--sp-5);
+  inset-block-end: var(--sp-3);
+  z-index: var(--z-wasm);
+  background: linear-gradient(170deg, rgba(39, 32, 26, 0.97), rgba(20, 16, 12, 0.98));
+  border: 1px solid var(--clr-ember-700);
+  border-radius: var(--radius-m);
+  box-shadow: var(--glow-ember), var(--shadow-raise);
+  padding: var(--sp-4) var(--sp-5);
+  animation: wasm-rise var(--dur-med) var(--ease-stone) both;
+  overflow: hidden;
+}
+
+@keyframes wasm-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+    clip-path: inset(60% 0 0 0);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* خط الشق الزخرفي أعلى البطاقة */
+.wasm-card__crack {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--clr-ember-400) 20%,
+    var(--clr-ember-300) 50%,
+    var(--clr-ember-400) 80%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 6px var(--clr-ember-glow));
+}
+
+.wasm-card__title {
+  font-size: 1.15rem;
+  color: var(--clr-ember-300);
+  text-shadow: 0 0 12px var(--clr-ember-glow);
+}
+
+.wasm-card__meta {
+  font-size: 0.8rem;
+  color: var(--clr-sand-500);
+  margin-block-start: 2px;
+}
+
+.wasm-card__explain {
+  margin-block-start: var(--sp-2);
+  color: var(--clr-sand-100);
+  font-size: 0.95rem;
+}
+
+/* النص الأصلي — جسر الإنجليزية، حاضر دائمًا بلا تهويل */
+.wasm-card__raw {
+  display: block;
+  margin-block-start: var(--sp-2);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  color: var(--clr-sand-700);
+  direction: ltr;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+.wasm-card__hint {
+  margin-block-start: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 3px solid var(--clr-gold-500);
+  background: rgba(227, 180, 92, 0.07);
+  border-radius: var(--radius-s);
+  color: var(--clr-gold-300);
+  font-size: 0.92rem;
+}
+
+.wasm-card__actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-3);
+}
+
+.wasm-card__hintbtn {
+  color: var(--clr-gold-400);
+  border: 1px dashed var(--clr-gold-700);
+  border-radius: var(--radius-s);
+  padding-inline: var(--sp-3);
+  font-size: 0.88rem;
+}
+
+.wasm-card__hintbtn:hover {
+  color: var(--clr-gold-300);
+  box-shadow: var(--glow-gold);
+}
+
+.wasm-card__dismiss {
+  margin-inline-start: auto;
+  color: var(--clr-sand-300);
+  border: 1px solid var(--clr-stone-line);
+  border-radius: var(--radius-s);
+  padding-inline: var(--sp-3);
+  font-size: 0.88rem;
+}
+
+.wasm-card__dismiss:hover {
+  color: var(--clr-sand-100);
+}
