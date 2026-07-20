@@ -67,7 +67,9 @@ export class Stage {
 
     // نصف الكرة: سماء رملية فوق، حجر ظليل تحت. يقوم مقام الإضاءة المخبوزة.
     // شدّتها منخفضة عمدًا: الضوء الشحيح هو ما يجعل عمود الشمس حدثًا.
-    this.hemi = new THREE.HemisphereLight(FOG_COLOR, new THREE.Color(PALETTE.stoneShadow).multiplyScalar(0.5), 0.72);
+    // اللون السفلي هو ما يضيء الظلال والوجوه المقلوبة. لا يُترك مظلمًا تمامًا:
+    // «الأزقّة ضيقة ومظلّلة» لا سوداء — يجب أن يبقى الحجر مقروءًا في الظل.
+    this.hemi = new THREE.HemisphereLight(FOG_COLOR, new THREE.Color(PALETTE.stone).multiplyScalar(0.42), 0.85);
     this.scene.add(this.hemi);
 
     this.sun = new THREE.DirectionalLight(SUN_COLOR, 3.4);
