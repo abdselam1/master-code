@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>الأَلْواح — معاينة العالم (مؤقّتة)</title>
+    <meta name="theme-color" content="#0B1D3A" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0B1D3A; overflow: hidden; }
+      #alam { display: block; width: 100vw; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <!--
+      ⏳ صفحة معاينة مؤقّتة يملكها الوكيل ١.
+      index.html و src/main.ts ملك الوكيل ٥ ولم يُمسّا.
+      تُحذف هذه الصفحة يوم يستدعي التركيب الحقيقي createWorld().
+    -->
+    <canvas id="alam"></canvas>
+    <div id="wajiha"></div>
+    <script type="module">
+      import { main } from '/src/world/dev/devEntry.ts';
+      main().catch((e) => {
+        document.body.innerHTML =
+          '<pre dir="ltr" style="color:#F6C453;font:13px monospace;padding:20px;white-space:pre-wrap">' +
+          (e && e.stack ? e.stack : String(e)) + '</pre>';
+      });
+    </script>
+  </body>
+</html>
