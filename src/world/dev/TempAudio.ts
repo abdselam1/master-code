@@ -56,12 +56,11 @@ export class TempAudio {
   attach(signals: SignalHub, listener: () => Vec3): void {
     this.listener = listener;
     this.unsubscribe = signals.on('cue', (sig) => this.play(sig.name, sig.at, sig.gain ?? 1));
-    // متصفّحات اليوم لا تشغّل صوتًا قبل لمسة من المستخدم
-    const wake = (): void => {
-      void this.ensure()?.resume();
-    };
-    window.addEventListener('pointerdown', wake, { once: true });
-    window.addEventListener('keydown', wake, { once: true });
+    // متصفّحات اليوم لا تشغّل صوتًا قبل لمسة من المستخدم.
+    // ننبّه بلمسة المؤشّر فقط: قراءة أحداث لوحة المفاتيح ممنوعة خارج
+    // `src/player/input/` — شرط جاهزية الواقع الافتراضي، ولا استثناء له
+    // حتى في ملفّ مؤقّت. ما بقي يُنبَّه من داخل `play()` عند أوّل صوت.
+    window.addEventListener('pointerdown', () => { void this.ensure()?.resume(); }, { once: true });
   }
 
   detach(): void {
@@ -99,7 +98,12 @@ export class TempAudio {
 
   private play(name: CueName, at: Vec3 | undefined, gain: number): void {
     const ctx = this.ensure();
-    if (!ctx || !this.noise || !this.master || ctx.state === 'suspended') return;
+    if (!ctx || !this.noise || !this.master) return;
+    if (ctx.state === 'suspended') {
+      // إن جاء الصوت من ضغطة زرّ فالمتصفّح يسمح بالإيقاظ هنا
+      void ctx.resume();
+      return;
+    }
 
     // خنق التكرار: نفس الصوت مرّتين في ٢٥ﻡ.ث يصير طقطقة
     const now = ctx.currentTime;

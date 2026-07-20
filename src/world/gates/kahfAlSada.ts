@@ -47,6 +47,15 @@ const ROOF_BACK = -17;
 /** معرّفات الأعمدة المنقوشة — يسري فيها الصدى الضوئي. */
 const ECHO_IDS: string[] = [];
 
+/** البيوت نصف المدفونة: [س، ع، العرض، الدوران] */
+const HOUSES: Array<[number, number, number, number]> = [
+  [-34, 58, 10, -0.4],
+  [30, 62, 8, 0.25],
+  [-52, 34, 12, 0.8],
+  [46, 26, 9, -0.9],
+  [-30, 82, 11, 0.15],
+];
+
 export const kahfAlSada: GateBuild = {
   id: 'gate.ism',
   nameAr: 'بوابة الاسم — كهف الصَّدى',
@@ -64,20 +73,8 @@ export const kahfAlSada: GateBuild = {
     const rng = makeRng(0x5ada);
     const t = world.terrain;
 
-    // ١) الأرض: أرضية القاعة مستوية، والرمل يزحف عليها من الخارج
-    t.levelArea(-HALL_HALF_W - 3, HALL_HALF_W + 3, HALL_BACK - 6, HALL_FRONT + 10, 0, 16);
-    // كثيب يدخل من المدخل — الرمل يبتلع المدينة فعلًا.
-    // مركزه خارج القاعة كي يبقى ممرّ الدخول سالكًا ويبقى المنظر الافتتاحي مفتوحًا.
-    t.shape('raise', 0, HALL_FRONT + 18, 22, 5.4);
-    t.shape('raise', -17, HALL_FRONT + 2, 13, 1.9);
-    t.shape('raise', 16, HALL_FRONT - 2, 12, 1.4);
-    // ركامات على أطراف القاعة تحت الجدران
-    for (let z = HALL_BACK + 8; z < HALL_FRONT; z += 13) {
-      t.shape('raise', -HALL_HALF_W + 3.5, z, 9, 1.5 + rng() * 0.9);
-      t.shape('raise', HALL_HALF_W - 3.5, z + 6, 9, 1.4 + rng() * 0.9);
-    }
-    // انخفاض خفيف حول البوّابة — الماء والزمن حفرا هنا
-    t.shape('lower', 0, HALL_BACK + 12, 16, 0.85);
+    // ١) الأرض
+    sculpt(world);
 
     // ٢) الجدران الجانبية — حجر مشقوق مرصوف جافًّا بلا ملاط
     buildSideWalls(world);
@@ -152,20 +149,11 @@ export const kahfAlSada: GateBuild = {
     world.spawn('jidar', { x: -2, y: 0, z: -92 }, { id: 'jidar-far', length: 26, height: 11, thickness: 2, rotY: 0.12, seed: 4600 });
 
     // ١٠) بيوت نصف مدفونة تلوح خلف المدخل — مدينة لا مبنى
-    const houses: Array<[number, number, number, number]> = [
-      [-34, 58, 10, -0.4],
-      [30, 62, 8, 0.25],
-      [-52, 34, 12, 0.8],
-      [46, 26, 9, -0.9],
-      [-30, 82, 11, 0.15],
-    ];
-    for (const h of houses) {
+    for (const h of HOUSES) {
       world.spawn('bayt', { x: h[0], y: 0, z: h[1] }, {
         id: `bayt-${Math.round(h[0])}-${Math.round(h[1])}`,
         width: h[2], depth: h[2] * 0.82, height: 5.6, rotY: h[3], seed: 8100 + Math.round(h[0]),
       });
-      // الرمل بلغ أنصاف الجدران
-      t.shape('raise', h[0], h[1], h[2] * 0.95, 2.6);
     }
 
     // ١١) واحة المدخل: بئر ونخلتان — علامة راحة قبل الدخول
@@ -191,6 +179,10 @@ export const kahfAlSada: GateBuild = {
   },
 
   restore(world: World): void {
+    // الرمل يعود إلى كثبانه الأولى عند الرجوع، فيجب أن يُنحَت من جديد
+    // وإلّا ابتلع الكثيبُ أرضَ القاعة وطفت الأبنية في الرمل.
+    sculpt(world);
+    world.terrain.flush();
     // الأختام تعود نائمة والبوّابة مختومة
     for (let i = 1; i <= KHATM_Z.length; i++) world.setGlow(`khatm-${i}`, 0.55);
     for (const id of ECHO_IDS) world.setGlow(id, 0.5);
@@ -224,6 +216,36 @@ let echoClock = 0;
 // ─────────────────────────────────────────────
 // قطع المنطقة
 // ─────────────────────────────────────────────
+
+/**
+ * نحت أرض المنطقة. مستقلّ عن `build` عمدًا: يُستدعى عند التركيب **وعند
+ * الرجوع**، لأنّ الرجوع يعيد الرمل إلى كثبانه الأولى فيلزم نحته من جديد.
+ * محدَّد تمامًا: نفس البذرة تعطي نفس الأرض في كل مرّة.
+ */
+function sculpt(world: World): void {
+  const t = world.terrain;
+  const rng = makeRng(0x5ada);
+
+  // أرضية القاعة مستوية، والرمل يزحف عليها من الخارج
+  t.levelArea(-HALL_HALF_W - 3, HALL_HALF_W + 3, HALL_BACK - 6, HALL_FRONT + 10, 0, 16);
+  // كثيب يدخل من المدخل — الرمل يبتلع المدينة فعلًا.
+  // مركزه خارج القاعة كي يبقى ممرّ الدخول سالكًا ويبقى المنظر الافتتاحي مفتوحًا.
+  t.shape('raise', 0, HALL_FRONT + 18, 22, 5.4);
+  t.shape('raise', -17, HALL_FRONT + 2, 13, 1.9);
+  t.shape('raise', 16, HALL_FRONT - 2, 12, 1.4);
+  // ركامات على أطراف القاعة تحت الجدران
+  for (let z = HALL_BACK + 8; z < HALL_FRONT; z += 13) {
+    t.shape('raise', -HALL_HALF_W + 3.5, z, 9, 1.5 + rng() * 0.9);
+    t.shape('raise', HALL_HALF_W - 3.5, z + 6, 9, 1.4 + rng() * 0.9);
+  }
+  // انخفاض خفيف حول البوّابة — الماء والزمن حفرا هنا
+  t.shape('lower', 0, HALL_BACK + 12, 16, 0.85);
+
+  // الرمل بلغ أنصاف جدران البيوت نصف المدفونة
+  for (const h of HOUSES) {
+    t.shape('raise', h[0], h[1], h[2] * 0.95, 2.6);
+  }
+}
 
 function buildSideWalls(world: World): void {
   const seg = 15;
