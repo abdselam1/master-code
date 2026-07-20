@@ -3,14 +3,127 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>الرُّقَم — مخطوطات الأفعى</title>
+    <title>الأَلْواح — تَنقُشُ فيَستجيبُ الحَجَر</title>
+    <meta name="description" content="رحلة ثلاثية الأبعاد في عمارة شنقيط: تَنقُش اللوح فيَستجيب الحجر، وتُفتَح لك البوّابات بما تفهمه لا بما تحفظه." />
     <meta name="theme-color" content="#0B1D3A" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- بيانات المشاركة — تظهر عند لصق الرابط في المحادثات والشبكات -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="الأَلْواح" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:title" content="الأَلْواح — تَنقُشُ فيَستجيبُ الحَجَر" />
+    <meta property="og:description" content="رحلة ثلاثية الأبعاد في عمارة شنقيط: تَنقُش اللوح فيَستجيب الحجر، وتُفتَح لك البوّابات بما تفهمه لا بما تحفظه." />
+    <!-- تنبيه: زاحفات الشبكات لا تفهم المسارات النسبية — الرابط هنا مطلق.
+         إن نُشر على نطاق مخصّص، بدّل هذين السطرين وسطر twitter:image. -->
+    <meta property="og:url" content="https://abdselam1.github.io/master-code/" />
+    <meta property="og:image" content="https://abdselam1.github.io/master-code/og.png" />
+    <meta property="og:image:alt" content="لوح حجري منقوش تحت سماء صحراوية زرقاء" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="الأَلْواح — تَنقُشُ فيَستجيبُ الحَجَر" />
+    <meta name="twitter:description" content="تَنقُش اللوح فيَستجيب الحجر، وتُفتَح لك البوّابات بما تفهمه لا بما تحفظه." />
+    <meta name="twitter:image" content="https://abdselam1.github.io/master-code/og.png" />
+
+    <!-- تطبيق ويب تقدّمي: تثبيت على الهاتف وتشغيل بلا اتصال -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="lawh.svg" />
+    <link rel="apple-touch-icon" href="lawh.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="الأَلْواح" />
+
+    <style>
+      /* شاشة التحميل البدائية — CSS خالص، تظهر قبل تحميل أي JS. */
+      html, body { margin: 0; height: 100%; background: #0B1D3A; overflow: hidden; }
+      #alam { display: block; width: 100vw; height: 100vh; }
+
+      #tahmil {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.25rem;
+        background: radial-gradient(circle at 50% 40%, #14315C 0%, #0B1D3A 70%);
+        color: #F6C453;
+        font-family: system-ui, "Segoe UI", sans-serif;
+        z-index: 9999;
+        transition: opacity 420ms ease;
+      }
+      /* يُخفيها الوكيل ٥ لاحقًا بإضافة الصنف `ghab` على العنصر. */
+      #tahmil.ghab { opacity: 0; pointer-events: none; }
+
+      #tahmil .lawh {
+        width: 84px;
+        height: 108px;
+        border: 2px solid currentColor;
+        border-radius: 6px;
+        opacity: 0.85;
+        position: relative;
+        overflow: hidden;
+      }
+      #tahmil .lawh::before,
+      #tahmil .lawh::after {
+        content: "";
+        position: absolute;
+        inset-inline: 14px;
+        height: 2px;
+        background: currentColor;
+        opacity: 0.55;
+      }
+      #tahmil .lawh::before { top: 28px; }
+      #tahmil .lawh::after  { top: 46px; inset-inline-end: 40px; }
+
+      #tahmil .shua {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -40%;
+        width: 40%;
+        background: linear-gradient(90deg, transparent, rgba(246, 196, 83, 0.5), transparent);
+        animation: masah 1.6s ease-in-out infinite;
+      }
+      @keyframes masah {
+        0%   { inset-inline-start: -40%; }
+        100% { inset-inline-start: 100%; }
+      }
+
+      #tahmil p { margin: 0; font-size: 1rem; letter-spacing: 0.02em; opacity: 0.9; }
+      #tahmil small { opacity: 0.55; font-size: 0.8rem; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #tahmil .shua { animation: none; }
+      }
+
+      /* بلا JS لا لعبة — رسالة صريحة بدل شاشة زرقاء صامتة. */
+      #tahmil noscript { color: #F6C453; font-size: 0.9rem; max-width: 32ch; text-align: center; }
+    </style>
   </head>
   <body>
     <!-- 🅰️ الوكيل ١ يركّب المشهد هنا -->
     <canvas id="alam"></canvas>
     <!-- 🅴 الوكيل ٥ يركّب الواجهة هنا -->
     <div id="wajiha"></div>
+
+    <!-- شاشة التحميل — تُزال من `src/main.ts` بعد جهوز المشهد -->
+    <div id="tahmil" role="status" aria-live="polite">
+      <div class="lawh"><span class="shua"></span></div>
+      <p>يستيقظ اللوح…</p>
+      <small>أوّل فتح قد يطول قليلًا</small>
+      <noscript>هذه الرحلة تحتاج تشغيل JavaScript في متصفّحك.</noscript>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
+
+    <!-- عامل الخدمة: الإنتاج فقط، حتى لا يخزّن ملفات التطوير مؤقّتًا -->
+    <script type="module">
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          const base = import.meta.env.BASE_URL;
+          navigator.serviceWorker
+            .register(`${base}sw.js`, { scope: base })
+            .catch((e) => console.warn('[sw] لم يُسجَّل عامل الخدمة', e));
+        });
+      }
+    </script>
   </body>
 </html>

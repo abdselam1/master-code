@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="لوح منقوش">
+  <!-- نسخة maskable: المحتوى داخل دائرة الأمان (80%) لأنظمة تقصّ الأيقونة. 🅴 الوكيل ٥ -->
+  <rect width="512" height="512" fill="#0B1D3A"/>
+  <g fill="none" stroke="#F6C453" stroke-width="12" stroke-linecap="round">
+    <rect x="182" y="150" width="148" height="212" rx="16" opacity="0.95"/>
+    <path d="M210 202h92"/>
+    <path d="M210 240h64"/>
+    <path d="M210 278h80"/>
+    <path d="M210 316h44"/>
+  </g>
+</svg>

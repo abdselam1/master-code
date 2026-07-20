@@ -1,12 +1,13 @@
 {
-  "name": "al-ruqam",
+  "name": "al-alwah",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "الرُّقَم — مخطوطات الأفعى",
+  "description": "الأَلْواح — تَنقُشُ فيَستجيبُ الحَجَر",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --base=/master-code/",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -12,6 +12,7 @@ import { World } from '../World';
 import { kahfAlSada } from '../gates/kahfAlSada';
 import { mountTestPanel } from './TestPanel';
 import { TempAudio } from './TempAudio';
+import { mountHud } from '../../hud';
 
 export async function bootWorldDev(canvas: HTMLCanvasElement, host: HTMLElement): Promise<World> {
   const world = new World(canvas);
@@ -23,6 +24,8 @@ export async function bootWorldDev(canvas: HTMLCanvasElement, host: HTMLElement)
   await world.loadGate(kahfAlSada.id);
   world.start();
   mountTestPanel(world, host);
+  // 🅳 الوكيل ٤ — الواجهة الموجِّهة (هدف، بوصلة، تعليم). لها حلقتها الخاصّة.
+  mountHud(world, host);
 
   return world;
 }

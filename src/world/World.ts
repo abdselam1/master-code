@@ -21,11 +21,14 @@ import { InputRouter } from '../player/input/InputRouter';
 import { Scribe } from '../player/Scribe';
 import { Terrain } from './Terrain';
 import { EntityRegistry, type LiveEntity } from './EntityRegistry';
+import { WorldColliders } from './Colliders';
 import { EffectRunner, type EffectTarget, type RunOpts } from './EffectRunner';
 import { TweenList, easeOutCubic, easeOutSettle, easeInOut, timed } from './Tweens';
 import type { GateBuild } from './gates/types';
 
 const MAX_TEMP_LIGHTS = 6;
+/** لا أثر احتكاك أكثر من مرّة كل ٠٫٤ ثانية. */
+const BUMP_THROTTLE = 0.4;
 
 export class World implements EffectTarget {
   readonly bus = new Bus();
@@ -34,6 +37,8 @@ export class World implements EffectTarget {
   readonly terrain: Terrain;
   readonly materials = new Materials();
   readonly registry: EntityRegistry;
+  /** 🅱️ حواجز العالم — الحجر يصدّ. تُملأ من الكيانات الصلبة ومن المنطقة. */
+  readonly colliders = new WorldColliders();
   readonly bursts = new BurstPool();
   readonly dust: DustField;
   readonly scribe: Scribe;
@@ -55,6 +60,9 @@ export class World implements EffectTarget {
   private tick = 0;
   private idSeq = 0;
   private perfClock = 0;
+  /** ساعة الخطوات الثابتة — لخنق أثر الاحتكاك بالجدار */
+  private bumpClock = 0;
+  private lastBump = -1;
   private timeScale = 1;
   private targetTimeScale = 1;
   private kasrTint = 0;
@@ -83,6 +91,18 @@ export class World implements EffectTarget {
 
     this.scribe.onFootstep = (at) => {
       this.signals.cue('raml.slide', { x: at.x, y: at.y, z: at.z }, 0.25);
+    };
+
+    // الحجر يصدّ — ومن هنا يعرف النَّاقِش ذلك
+    this.scribe.setCollider(this.colliders);
+
+    // الاحتكاك بالجدار: غبار خفيف وحفيف رمل، مخنوقًا كي لا يصير ضجيجًا
+    this.scribe.onBump = (at, nx, nz) => {
+      if (this.bumpClock - this.lastBump < BUMP_THROTTLE) return;
+      this.lastBump = this.bumpClock;
+      const p = new THREE.Vector3(at.x + nx * 0.3, at.y + 0.55, at.z + nz * 0.3);
+      this.bursts.burst('ghubar', p, 0.28, 0.24, 0.3);
+      this.signals.cue('raml.slide', { x: p.x, y: p.y, z: p.z }, 0.3);
     };
 
     this.loop = new Loop({
@@ -151,6 +171,10 @@ export class World implements EffectTarget {
     }
     this.tempLights.length = 0;
     this.bursts.clear();
+    // ⚠️ لا بدّ منه: حواجز المنطقة الصريحة (جدران القاعة والحدود) ليست
+    // كيانات، فلا يزيلها `hardRemove`. بلا هذا تتراكم عبر الدخولات المتكرّرة
+    // حتى يمشي اللاعب في جدران غير مرئيّة — وهو ما يكشفه اختبار الخمسين دخولًا.
+    this.colliders.clear();
     this.currentGate = null;
     this.gateId = 'none';
   }
@@ -176,7 +200,10 @@ export class World implements EffectTarget {
     // إعادة كل كيان دائم إلى موضعه وحالته الأولى
     for (const ent of this.entities.values()) {
       const home = ent.props['__home'] as { x: number; y: number; z: number } | undefined;
-      if (home) ent.object.position.set(home.x, home.y, home.z);
+      if (home) {
+        ent.object.position.set(home.x, home.y, home.z);
+        this.colliders.moveTo(ent.id, home.x, home.y, home.z);
+      }
       ent.object.scale.setScalar(1);
       ent.object.visible = true;
       ent.light = ent.maxLight;
@@ -357,6 +384,11 @@ export class World implements EffectTarget {
     const target = new THREE.Vector3(to.x, ent.def.emerges ? groundY : to.y, to.z);
     this.tweens.add(timed(Math.max(60, ms), (t) => {
       ent.object.position.lerpVectors(from, target, easeInOut(t));
+      // الحاجز يسير مع الحجر — وإلّا صدّ اللاعبَ حجرٌ لم يعد هناك
+      const p = ent.object.position;
+      this.colliders.moveTo(id, p.x, p.y, p.z);
+    }, () => {
+      this.colliders.moveTo(id, target.x, target.y, target.z);
     }));
     return Promise.resolve();
   }
@@ -522,6 +554,7 @@ export class World implements EffectTarget {
     if (!instant && !made.def.emerges) made.object.scale.setScalar(0.001);
     this.entities.set(id, ent);
     this.stage.scene.add(made.object);
+    this.addBlocker(ent, rot);
     this.applyGlow(ent, typeof props['glow'] === 'number' ? (props['glow'] as number) : 0.55);
     return ent;
   }
@@ -530,8 +563,42 @@ export class World implements EffectTarget {
     const ent = this.entities.get(id);
     if (!ent) return;
     this.stage.scene.remove(ent.object);
+    // حاجزه يذهب معه، وإلّا بقي حجر غير مرئيّ يصدّ اللاعب
+    this.colliders.remove(id);
     // الأشكال مشتركة في السجلّ — لا تُتلَف هنا، فقط تُفصَل
     this.entities.delete(id);
+  }
+
+  /**
+   * يشتقّ حاجز الكيان من بصمته المعرّفة في السجلّ.
+   * إن لم تكن له بصمة وكان صلبًا اشتُقّ صندوق من `parts.radius` — تقدير
+   * خشن لكنه أفضل من المرور من الحجر.
+   */
+  private addBlocker(ent: LiveEntity, rotY: number): void {
+    const fp = ent.def.footprint?.(ent.props, ent.parts) ?? null;
+    if (!fp && !ent.def.solid) return;
+
+    const p = ent.object.position;
+    const height = fp?.hy !== undefined ? fp.hy * 2 : Math.max(0.2, ent.parts.height);
+    const hy = height * 0.5;
+    const walkable = fp?.walkable === true;
+
+    if (fp?.kind === 'cylinder') {
+      this.colliders.addCylinder({
+        cx: p.x, cy: p.y + hy, cz: p.z,
+        radius: fp.hx, hy, id: ent.id, walkable,
+      });
+      return;
+    }
+    this.colliders.addBox({
+      cx: p.x, cy: p.y + hy, cz: p.z,
+      hx: fp ? fp.hx : ent.parts.radius,
+      hz: fp ? fp.hz : ent.parts.radius,
+      hy,
+      rotY,
+      id: ent.id,
+      walkable,
+    });
   }
 
   /** الانطفاء كرماد — لا موت ولا جثّة. */
@@ -614,6 +681,7 @@ export class World implements EffectTarget {
 
   private fixed(step: number): void {
     this.tick++;
+    this.bumpClock += step;
     this.input.update();
     this.scribe.hastened = this.input.hastened;
     this.scribe.turnInput = this.input.turnAxis;

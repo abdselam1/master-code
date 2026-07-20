@@ -165,7 +165,10 @@ export const kahfAlSada: GateBuild = {
     world.addDecor(buildBrokenTablet(new THREE.Vector3(-6.5, 0.05, 33)));
     world.addDecor(buildDeadStump(new THREE.Vector3(-5.2, 0, 34.6)));
 
-    // ١٣) ركام حجارة متساقطة — القاعة منهارة لا مهجورة
+    // ١٣) حواجز المنطقة الصريحة — ما لا يصدّ من نفسه
+    buildBounds(world);
+
+    // ١٤) ركام حجارة متساقطة — القاعة منهارة لا مهجورة
     for (let i = 0; i < 26; i++) {
       const x = (rng() - 0.5) * (HALL_HALF_W * 1.75);
       const z = HALL_BACK + 6 + rng() * (HALL_FRONT - HALL_BACK - 6);
@@ -262,6 +265,45 @@ function buildSideWalls(world: World): void {
       });
     }
   }
+}
+
+/**
+ * 🅱️ حواجز المنطقة — الوكيل ٢.
+ *
+ * أكثر بناء القاعة كيانات صلبة (`jidar` و`amood` و`bawwaba` و`bayt`) فتأخذ
+ * حواجزها تلقائيًا من `World.build`. يبقى ما لا يصدّ من نفسه:
+ *  · **الثغرتان** بين قائمتَي البوّابة وجدارَي الصدر — عرضهما متر ونصف،
+ *    يكفيان لينسلّ منهما اللاعب إلى ما خلف البوّابة المختومة.
+ *  · **جذع النخلة الميتة** — زينة بلا كيان.
+ *  · **حدّ العالم**: سور غير مرئيّ حول المنطقة كلها، فلا يمشي اللاعب إلى
+ *    الفراغ حيث لا أرض ولا ضباب يخفي الحافّة.
+ */
+function buildBounds(world: World): void {
+  const c = world.colliders;
+  const gateZ = HALL_BACK + 4;
+
+  // الثغرتان عن يمين البوّابة وشمالها
+  for (const side of [-1, 1]) {
+    c.addBox({
+      cx: side * 6.4, cy: WALL_H * 0.5, cz: gateZ,
+      hx: 1.5, hy: WALL_H * 0.5, hz: 1.4,
+    });
+  }
+
+  // جذع النخلة الميتة عند اللوح المكسور
+  c.addCylinder({ cx: -5.2, cy: 1.1, cz: 34.6, radius: 0.45, hy: 1.15 });
+
+  // حدّ العالم — أبعد من كل ما يُرى، وأعلى من أن يُتخطّى
+  const X = 62;
+  const ZN = -124;
+  const ZF = 100;
+  const H = 22;
+  const midZ = (ZN + ZF) * 0.5;
+  const halfZ = (ZF - ZN) * 0.5;
+  c.addBox({ cx: -X, cy: H * 0.5, cz: midZ, hx: 1.5, hy: H * 0.5, hz: halfZ });
+  c.addBox({ cx: X, cy: H * 0.5, cz: midZ, hx: 1.5, hy: H * 0.5, hz: halfZ });
+  c.addBox({ cx: 0, cy: H * 0.5, cz: ZN, hx: X, hy: H * 0.5, hz: 1.5 });
+  c.addBox({ cx: 0, cy: H * 0.5, cz: ZF, hx: X, hy: H * 0.5, hz: 1.5 });
 }
 
 /**

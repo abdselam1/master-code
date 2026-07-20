@@ -1,0 +1,29 @@
+{
+  "name": "الأَلْواح — تَنقُشُ فيَستجيبُ الحَجَر",
+  "short_name": "الأَلْواح",
+  "description": "رحلة ثلاثية الأبعاد في صحراء المخطوطات: تَنقُش اللوح فيَستجيب الحجر، وتُفتَح لك البوّابات بما تفهمه لا بما تحفظه.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#0B1D3A",
+  "theme_color": "#0B1D3A",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "lawh.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "lawh-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

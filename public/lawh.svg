@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="لوح منقوش">
+  <!-- أيقونة اللعبة: لوح حجري منقوش. 🅴 الوكيل ٥ -->
+  <defs>
+    <linearGradient id="sama" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14315C"/>
+      <stop offset="1" stop-color="#0B1D3A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sama)"/>
+  <g fill="none" stroke="#F6C453" stroke-width="14" stroke-linecap="round">
+    <rect x="150" y="104" width="212" height="304" rx="20" opacity="0.95"/>
+    <path d="M190 186h132"/>
+    <path d="M190 240h92"/>
+    <path d="M190 294h116"/>
+    <path d="M190 348h64"/>
+  </g>
+  <circle cx="256" cy="146" r="9" fill="#F6C453" opacity="0.8"/>
+</svg>

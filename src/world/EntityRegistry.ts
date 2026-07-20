@@ -17,6 +17,25 @@ import {
   buildJidar, buildJisr, buildKhatm, buildManara, buildMisbah, buildNakhla,
 } from '../render/props/chinguetti';
 
+/**
+ * بصمة الحاجز التي يشتقّها العالم من الكيان.
+ * 🅱️ الوكيل ٢ — يقرؤها `World.build` ويحوّلها إلى حاجز في `WorldColliders`.
+ *
+ * وجودها ضروري: `parts.radius` وحده لا يكفي لجدار طوله ١٥ مترًا وسُمكه ٢،
+ * فلو اشتُقّ منه صندوق مربّع لسدّ القاعة كلها.
+ */
+export interface Footprint {
+  kind: 'box' | 'cylinder';
+  /** نصف العرض على س — أو نصف القطر إن كانت أسطوانة */
+  hx: number;
+  /** نصف العمق على ع — يُهمَل في الأسطوانة */
+  hz: number;
+  /** نصف الارتفاع — إن غاب اشتُقّ من `parts.height` */
+  hy?: number;
+  /** سطح يُمشى عليه (جسر، درجة): لا يصدّ بل يُوقَف عليه */
+  walkable?: boolean;
+}
+
 export interface EntityDef {
   kind: string;
   /** وسوم تُنشَر في لقطة العالم — يقرؤها غيرك ولا يقرأ شكلك */
@@ -25,6 +44,11 @@ export interface EntityDef {
   emerges: boolean;
   /** هل يمنع المرور؟ */
   solid: boolean;
+  /**
+   * بصمة الحاجز. إن غابت وكان `solid` اشتُقّ صندوق من `parts.radius`.
+   * الكيانات التي ليست `solid` قد تعرّفها أيضًا إن كان يُمشى عليها.
+   */
+  footprint?(props: Record<string, unknown>, parts: PropParts): Footprint | null;
   build(props: Record<string, unknown>): PropParts;
 }
 
@@ -83,6 +107,10 @@ export class EntityRegistry {
       tags: [...parent.tags, ...tags],
       emerges: parent.emerges,
       solid: parent.solid,
+      // البصمة تُورَّث كذلك — وإلّا مرّ اللاعب من كل كيان مشتقّ بالبيانات
+      footprint: parent.footprint
+        ? (p, parts) => parent.footprint!({ ...props, ...p }, parts)
+        : undefined,
       build: (p) => parent.build({ ...props, ...p }),
     });
   }
@@ -166,10 +194,16 @@ export class EntityRegistry {
   private installCore(): void {
     this.define({
       kind: 'hajar', tags: ['stone'], emerges: true, solid: true,
+      // صخرة: أسطوانة. الصغير منها دون ٠٫٤ م يتخطّاه اللاعب تلقائيًا
+      footprint: (_p, parts) => ({ kind: 'cylinder', hx: parts.radius * 0.9, hz: parts.radius * 0.9 }),
       build: (p) => buildHajar({ size: num(p, 'size', 1.5), seed: num(p, 'seed', 909) }),
     });
     this.define({
       kind: 'amood', tags: ['stone', 'tall'], emerges: true, solid: true,
+      footprint: (p) => {
+        const w = num(p, 'width', 1.9) * 0.5;
+        return { kind: 'box', hx: w, hz: w };
+      },
       build: (p) => buildAmood({
         height: num(p, 'height', 9),
         width: num(p, 'width', 1.9),
@@ -179,6 +213,11 @@ export class EntityRegistry {
     });
     this.define({
       kind: 'jidar', tags: ['stone', 'wall'], emerges: true, solid: true,
+      footprint: (p) => ({
+        kind: 'box',
+        hx: num(p, 'length', 14) * 0.5,
+        hz: num(p, 'thickness', 1.3) * 0.5,
+      }),
       build: (p) => buildJidar({
         length: num(p, 'length', 14),
         height: num(p, 'height', 7),
@@ -188,6 +227,13 @@ export class EntityRegistry {
     });
     this.define({
       kind: 'jisr', tags: ['stone', 'walkable'], emerges: true, solid: false,
+      // الجسر لا يصدّ بل يُمشى عليه: `standHeight` يرفع اللاعب إلى سطحه
+      footprint: (p) => ({
+        kind: 'box',
+        hx: num(p, 'length', 4) * 0.5,
+        hz: num(p, 'width', 2.4) * 0.5,
+        walkable: true,
+      }),
       build: (p) => buildJisr({ length: num(p, 'length', 4), width: num(p, 'width', 2.4), seed: num(p, 'seed', 2222) }),
     });
     this.define({
@@ -200,6 +246,12 @@ export class EntityRegistry {
     });
     this.define({
       kind: 'bawwaba', tags: ['gate', 'huge'], emerges: false, solid: true,
+      // البوّابة مختومة: تُسدّ كاملةً بعرضها. فتحُها شأن السرد لا الحاجز.
+      footprint: (p, parts) => ({
+        kind: 'box',
+        hx: parts.radius,
+        hz: Math.max(0.9, num(p, 'height', 12) * 0.14),
+      }),
       build: (p) => buildBawwaba({ height: num(p, 'height', 12), seed: num(p, 'seed', 7007) }),
     });
     this.define({
@@ -212,10 +264,19 @@ export class EntityRegistry {
     });
     this.define({
       kind: 'manara', tags: ['stone', 'landmark', 'huge'], emerges: false, solid: true,
+      footprint: (p) => {
+        const half = num(p, 'height', 24) * 0.135;
+        return { kind: 'box', hx: half, hz: half };
+      },
       build: (p) => buildManara({ height: num(p, 'height', 24), seed: num(p, 'seed', 5150) }),
     });
     this.define({
       kind: 'bayt', tags: ['stone', 'ruin'], emerges: false, solid: true,
+      footprint: (p) => ({
+        kind: 'box',
+        hx: num(p, 'width', 9) * 0.5,
+        hz: num(p, 'depth', 7.5) * 0.5,
+      }),
       build: (p) => buildBayt({
         width: num(p, 'width', 9),
         depth: num(p, 'depth', 7.5),

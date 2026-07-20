@@ -1,0 +1,87 @@
+# ═══════════════════════════════════════════════════════════════
+#  الرُّقَم — نشر النسخة العامّة على GitHub Pages
+#  🅴 الوكيل ٥
+# ═══════════════════════════════════════════════════════════════
+#
+#  ⛔ معطَّل تلقائيًّا عن قصد: لا يعمل إلّا بتشغيل يدوي من تبويب
+#     Actions (زرّ "Run workflow"). صاحب المشروع وحده يقرّر متى
+#     تصير اللعبة عامّة.
+#
+#  ▶️ لتفعيل النشر التلقائي عند كل دفع إلى الفرع الرئيس، أزل التعليق
+#     عن الكتلة `push` أدناه (السطران التاليان لـ on:).
+#
+#  📋 قبل أوّل تشغيل: Settings ▸ Pages ▸ Source = "GitHub Actions".
+
+name: نشر على GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'المسار الأساس (استخدم / لنطاق مخصّص)'
+        required: false
+        default: '/master-code/'
+  # ▼ أزل التعليق عن السطرين التاليين لتفعيل النشر التلقائي:
+  # push:
+  #   branches: [main]
+
+# صلاحيات الحد الأدنى اللازمة لـ Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# نشر واحد في الوقت نفسه؛ لا نُلغي نشرًا جاريًا.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bina:
+    name: البناء
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب المستودع
+        uses: actions/checkout@v4
+
+      - name: تهيئة Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: تثبيت الاعتماديات
+        run: npm ci
+
+      - name: فحص الأنواع
+        run: npm run typecheck
+
+      - name: الاختبارات
+        run: npm test
+
+      - name: البناء
+        env:
+          # على مستودع فرعي يجب أن ينتهي المسار بشرطة مائلة.
+          # لنطاق مخصّص اضبط المُدخل إلى /
+          APP_BASE: ${{ github.event.inputs.base || '/master-code/' }}
+        run: npm run build
+
+      - name: تهيئة Pages
+        uses: actions/configure-pages@v5
+
+      - name: رفع النسخة المبنيّة
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  nashr:
+    name: النشر
+    needs: bina
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.nashr.outputs.page_url }}
+    steps:
+      - name: النشر على Pages
+        id: nashr
+        uses: actions/deploy-pages@v4
