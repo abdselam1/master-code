@@ -1,7 +1,7 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  الرُّقَم — عقود التكامل
- *  AL-RUQAM — Integration Contracts
+ *  الأَلْواح — عقود التكامل
+ *  AL-ALWAH — Integration Contracts
  * ═══════════════════════════════════════════════════════════════
  *
  *  🔒 ملف مُجمَّد. لا يعدّله أي وكيل.
@@ -9,6 +9,9 @@
  *
  *  هذا الملف هو الحدّ الوحيد بين الأنظمة الخمسة.
  *  لا استيراد مباشر عبر حدود المجلدات — فقط عبر هذه الأنواع.
+ *
+ *  ملاحظة على التسمية: المعرّفات مشتقة من معجم اللعبة (القسم 5 من
+ *  الكتاب المرجعي) لا من مفردات السحر. Naqsh لا Spell، Kasr لا Wasm.
  */
 
 // ─────────────────────────────────────────────
@@ -19,64 +22,65 @@ export interface Vec3 { x: number; y: number; z: number }
 
 export type TongueId = 'bayan' | 'sijill' | 'jawhar' | 'salsal';
 
-/** معرّف رَقْم (كلمة مفتاحية / مفهوم) — مثال: 'rune.for', 'rune.if' */
-export type RuneId = string;
+/** معرّف كَلِمة (كلمة مفتاحية / مفهوم) — مثال: 'kalima.for' */
+export type KalimaId = string;
 
 export type Layer = 1 | 2 | 3;
 
 // ─────────────────────────────────────────────
-// الرقية — Spell
+// النَّقْش — برنامج يكتبه اللاعب
 // ─────────────────────────────────────────────
 
-export interface Spell {
+export interface Naqsh {
   id: string;
   nameAr: string;
   tongueId: TongueId;
-  /** الشيفرة النصية الحقيقية — بايثون صحيحة */
+  /** النص الحقيقي — بايثون صحيحة */
   source: string;
   layer: Layer;
   authoredByPlayer: boolean;
-  /** الرُّقُم المستخدمة داخلها — يملؤها المصرِّف */
-  runesUsed: RuneId[];
+  /** الكلمات المستخدمة — يملؤها المصرِّف */
+  kalimatUsed: KalimaId[];
+  /** اسم صاحبه الأصلي إن كان مستعارًا — الأمانة العلمية */
+  attributedTo?: string;
   createdAt: number;
 }
 
-/** رقية محفوظة في الديوان وقابلة للتجهيز */
-export interface GrimoireEntry {
-  spell: Spell;
-  /** الوهج: 0..1 — يخفت بالزمن (نظام المراجعة) */
+/** نقش محفوظ في الصندوق وقابل للتجهيز */
+export interface SunduqEntry {
+  naqsh: Naqsh;
+  /** الوَهَج: 0..1 — يخفت بالزمن (نظام النِّسْيان) */
   glow: number;
-  timesCast: number;
-  lastCastAt: number;
+  timesInscribed: number;
+  lastInscribedAt: number;
   equippedSlot: number | null;
 }
 
 // ─────────────────────────────────────────────
-// التنفيذ — Casting
+// التنفيذ
 // ─────────────────────────────────────────────
 
-export interface CastLimits {
+export interface InscribeLimits {
   ms: number;
   ops: number;
   memMb: number;
 }
 
-export interface CastRequest {
-  spell: Spell;
+export interface InscribeRequest {
+  naqsh: Naqsh;
   /** أسماء الأفعال المسموح استدعاؤها في هذا السياق */
   worldApi: string[];
-  limits: CastLimits;
-  /** لقطة العالم المتاحة للرقية للقراءة */
+  limits: InscribeLimits;
   snapshot: WorldSnapshot;
 }
 
-export interface CastResult {
+export interface InscribeResult {
   ok: boolean;
   effects: WorldEffect[];
-  wasm?: Wasm;
+  kasr?: Kasr;
   stdout: string[];
   durationMs: number;
-  /** عدد العمليات المنفَّذة — لتقييم الكفاءة والمكافأة */
+  /** عدد العمليات — الأقل أقوى أثرًا (إتقان العمل) */
   opsUsed: number;
 }
 
@@ -91,8 +95,8 @@ export type WorldEffect =
   | { t: 'open';   id: string }
   | { t: 'close';  id: string }
   | { t: 'emit';   fx: string; at: Vec3; meta?: Record<string, unknown> }
-  | { t: 'damage'; targetId: string; amount: number; element?: string }
-  | { t: 'heal';   targetId: string; amount: number }
+  | { t: 'strike'; targetId: string; amount: number; element?: string }
+  | { t: 'mend';   targetId: string; amount: number }
   | { t: 'speak';  textAr: string; speaker?: string }
   | { t: 'light';  at: Vec3; radius: number; ms: number }
   | { t: 'shape';  kind: 'raise'|'lower'|'flatten'; at: Vec3; radius: number; amount: number };
@@ -117,22 +121,22 @@ export interface WorldSnapshot {
 }
 
 // ─────────────────────────────────────────────
-// الوَصْم — الخطأ المتجسّد
+// الكَسْر — الخطأ المتجسّد
 // ─────────────────────────────────────────────
 
-export type WasmKind =
-  | 'zayf'       // TypeError        — الزَّيْف
-  | 'lanihaya'   // infinite loop    — اللانهاية
-  | 'kharas'     // silent fail      — الخَرَس
-  | 'nuskha'     // reference/copy   — النَّسْخة
-  | 'munfalit'   // IndexError       — المُنفَلِت
-  | 'majhool'    // NameError        — المجهول
-  | 'muzah'      // IndentationError — المُزاح
-  | 'kasr'       // SyntaxError      — الكَسْر
+export type KasrKind =
+  | 'zayf'      // TypeError        — الزَّيْف
+  | 'dawwar'    // infinite loop    — الدَّوّار
+  | 'kharas'    // silent fail      — الخَرَس
+  | 'nuskha'    // reference/copy   — النَّسْخة
+  | 'kharij'    // IndexError       — الخارِج
+  | 'bilaIsm'   // NameError        — بِلا اسم
+  | 'mail'      // IndentationError — المائِل
+  | 'kasr'      // SyntaxError      — الكَسْر
   | 'other';
 
-export interface Wasm {
-  kind: WasmKind;
+export interface Kasr {
+  kind: KasrKind;
   /** نص الخطأ الأصلي كما أخرجه اللسان */
   rawEn: string;
   lineNo?: number;
@@ -140,21 +144,21 @@ export interface Wasm {
   titleAr: string;
   explainAr: string;
   hintAr: string;
-  /** الرَّقْم المرتبط بالخطأ — لتغذية نظام المراجعة */
-  relatedRune?: RuneId;
+  /** الكلمة المرتبطة — لتغذية نظام النِّسْيان */
+  relatedKalima?: KalimaId;
 }
 
 // ─────────────────────────────────────────────
-// اللغز — Puzzle
+// اللغز
 // ─────────────────────────────────────────────
 
 export interface TileDef {
   id: string;
-  /** النص الذي يُدرَج في الشيفرة عند السحب */
+  /** النص الذي يُدرَج عند السحب */
   emit: string;
   labelAr: string;
-  runeId?: RuneId;
-  category: 'rune' | 'value' | 'action' | 'name';
+  kalimaId?: KalimaId;
+  category: 'kalima' | 'value' | 'action' | 'name';
 }
 
 export type VerifyOutcome =
@@ -167,18 +171,18 @@ export interface Puzzle {
   order: number;
   /** نص الحكاية — ممنوع أي لغة تعليمية */
   briefAr: string;
-  runes: RuneId[];
+  kalimat: KalimaId[];
   layer1Tiles: TileDef[];
   layer2Template: string;
   worldApi: string[];
-  limits: CastLimits;
+  limits: InscribeLimits;
   hintsAr: [string, string, string];
-  /** دالة التحقق — نقية، بلا آثار جانبية */
-  verify: (result: CastResult, world: WorldSnapshot) => VerifyOutcome;
+  /** دالة التحقق — نقية، وتختبر حالات متعددة */
+  verify: (result: InscribeResult, world: WorldSnapshot) => VerifyOutcome;
 }
 
 // ─────────────────────────────────────────────
-// البوابة والمنطقة
+// البوابة
 // ─────────────────────────────────────────────
 
 export interface Gate {
@@ -186,28 +190,28 @@ export interface Gate {
   order: number;
   nameAr: string;
   regionAr: string;
-  school: 'fath' | 'takwin' | 'sanaa' | 'istihdar' | 'tamhid';
-  runesTaught: RuneId[];
+  art: 'fath' | 'bina' | 'sanaa' | 'istiara' | 'tamhid';
+  kalimatTaught: KalimaId[];
   puzzleIds: string[];
   guardianId: string;
-  bossId: string;
+  elderId: string;
   requiresGateIds: string[];
 }
 
 // ─────────────────────────────────────────────
-// وصف المستوى — لصانع العوالم (بيانات محضة)
+// وصف المنطقة — للوح البناء (بيانات محضة)
 // ─────────────────────────────────────────────
 
-export interface LevelDescriptor {
+export interface AreaDescriptor {
   v: 1;
-  code: string;              // رمز المشاركة (٦ أحرف)
+  code: string;
   titleAr: string;
   authorName: string;
   terrain: { seed: number; ops: WorldEffect[] };
   entities: { kind: string; at: Vec3; props?: Record<string, unknown> }[];
-  /** رقية شرط النصر — تعمل في نفس الصندوق المعزول */
+  /** نقش شرط الفوز — يعمل في نفس الصندوق المعزول */
   winCondition: { tongueId: TongueId; source: string };
-  requiredRunes: RuneId[];
+  requiredKalimat: KalimaId[];
 }
 
 // ─────────────────────────────────────────────
@@ -215,39 +219,39 @@ export interface LevelDescriptor {
 // ─────────────────────────────────────────────
 
 export type InputIntent =
-  | { i: 'move';    dir: Vec3 }
-  | { i: 'look';    dx: number; dy: number }
-  | { i: 'select';  targetId: string | null }
+  | { i: 'move';       dir: Vec3 }
+  | { i: 'look';       dx: number; dy: number }
+  | { i: 'select';     targetId: string | null }
   | { i: 'confirm' }
   | { i: 'cancel' }
   | { i: 'openTablet' }
-  | { i: 'castSlot'; slot: number }
+  | { i: 'useSlot';    slot: number }
   | { i: 'interact' };
 
 // ─────────────────────────────────────────────
-// ناقل الأحداث — الرابط الوحيد بين الأنظمة
+// ناقل الأحداث
 // ─────────────────────────────────────────────
 
 export type GameEvent =
-  | { e: 'spell.cast.start';   spellId: string }
-  | { e: 'spell.cast.done';    result: CastResult }
-  | { e: 'puzzle.opened';      puzzleId: string }
-  | { e: 'puzzle.solved';      puzzleId: string; layer: Layer; tries: number; grade: string }
-  | { e: 'puzzle.hint';        puzzleId: string; index: 0|1|2 }
-  | { e: 'wasm.raised';        wasm: Wasm }
-  | { e: 'khalal.spawned';     enemyId: string; kind: WasmKind }
-  | { e: 'khalal.defeated';    enemyId: string; byRunes: RuneId[] }
-  | { e: 'gate.opened';        gateId: string }
-  | { e: 'gate.completed';     gateId: string }
-  | { e: 'rune.learned';       runeId: RuneId }
-  | { e: 'rune.faded';         runeId: RuneId }
-  | { e: 'rune.refreshed';     runeId: RuneId }
-  | { e: 'spell.saved';        spellId: string }
-  | { e: 'layer.promoted';     from: Layer; to: Layer }
+  | { e: 'naqsh.start';       naqshId: string }
+  | { e: 'naqsh.done';        result: InscribeResult }
+  | { e: 'puzzle.opened';     puzzleId: string }
+  | { e: 'puzzle.solved';     puzzleId: string; layer: Layer; tries: number; grade: string }
+  | { e: 'puzzle.hint';       puzzleId: string; index: 0|1|2 }
+  | { e: 'kasr.raised';       kasr: Kasr }
+  | { e: 'khalal.spawned';    enemyId: string; kind: KasrKind }
+  | { e: 'khalal.quenched';   enemyId: string; byKalimat: KalimaId[] }
+  | { e: 'gate.opened';       gateId: string }
+  | { e: 'gate.completed';    gateId: string }
+  | { e: 'kalima.learned';    kalimaId: KalimaId }
+  | { e: 'kalima.faded';      kalimaId: KalimaId }
+  | { e: 'kalima.refreshed';  kalimaId: KalimaId }
+  | { e: 'naqsh.saved';       naqshId: string }
+  | { e: 'layer.promoted';    from: Layer; to: Layer }
   | { e: 'reveal.triggered' }
-  | { e: 'forge.published';    code: string }
-  | { e: 'player.damaged';     amount: number }
-  | { e: 'player.died' };
+  | { e: 'area.published';    code: string }
+  | { e: 'player.struck';     amount: number }
+  | { e: 'player.dimmed' };
 
 export interface EventBus {
   emit(ev: GameEvent): void;
@@ -266,16 +270,16 @@ export interface ITonguePack {
   nameAr: string;
   /** تحميل بيئة التنفيذ (كسول) */
   boot(): Promise<void>;
-  /** تنفيذ رقية داخل صندوق معزول */
-  cast(req: CastRequest): Promise<CastResult>;
-  /** بناء الشيفرة من بلاطات الطبقة ١ */
+  /** تنفيذ نقش داخل صندوق معزول */
+  inscribe(req: InscribeRequest): Promise<InscribeResult>;
+  /** بناء النص من بلاطات الطبقة ١ */
   composeFromTiles(tiles: TileDef[]): string;
   /** ملء قالب الطبقة ٢ */
   composeFromTemplate(template: string, blanks: string[]): string;
-  /** تحليل ثابت: استخراج الرُّقُم المستخدمة */
-  analyzeRunes(source: string): RuneId[];
-  /** ترجمة خطأ خام إلى وَصْم عربي */
-  toWasm(rawError: string): Wasm;
-  /** تدقيق قبل التنفيذ — يمنع ما هو محظور */
-  lint(source: string, allowedApi: string[]): { ok: boolean; wasm?: Wasm };
+  /** تحليل ثابت: استخراج الكلمات المستخدمة */
+  analyzeKalimat(source: string): KalimaId[];
+  /** ترجمة خطأ خام إلى كَسْر عربي */
+  toKasr(rawError: string): Kasr;
+  /** تدقيق قبل التنفيذ */
+  lint(source: string, allowedApi: string[]): { ok: boolean; kasr?: Kasr };
 }
