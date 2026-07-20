@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 dist/
 .vite/
 *.local
@@ -17,3 +17,5 @@ stats.html
 .idea/
 *.swp
 Thumbs.db
+dist-app/
+.standalone/

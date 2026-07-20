@@ -116,7 +116,9 @@
 
     <!-- عامل الخدمة: الإنتاج فقط، حتى لا يخزّن ملفات التطوير مؤقّتًا -->
     <script type="module">
-      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      // `file:` مستثنى: نسخة الملفّ الواحد تعمل بلا خادم، ولا يُسجَّل عامل
+      // خدمة من مصدر محلّي — فتُترك المحاولة بدل أن تُرمى ثم تُلتقط.
+      if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           const base = import.meta.env.BASE_URL;
           navigator.serviceWorker

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:app": "node scripts/build-standalone.mjs",
     "build:pages": "tsc --noEmit && vite build --base=/master-code/",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

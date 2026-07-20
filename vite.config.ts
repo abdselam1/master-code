@@ -45,7 +45,9 @@ export default defineConfig(({ mode }) => {
       cssMinify: true,
       // three حزمة ضخمة وثابتة: تُفصل لتُخزَّن في ذاكرة المتصفّح عبر الإصدارات.
       chunkSizeWarningLimit: 1200,
-      rollupOptions: {
+      // في بناء الملفّ الواحد (scripts/build-standalone.mjs) لا تقسيم البتّة:
+      // rollup يرفض اجتماع `manualChunks` مع `inlineDynamicImports`.
+      rollupOptions: process.env.STANDALONE === '1' ? {} : {
         output: {
           manualChunks(id: string) {
             if (id.includes('node_modules/three')) return 'three';
