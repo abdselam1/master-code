@@ -48,7 +48,7 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, profile.pixelRatioCap));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 0.92;
     this.renderer.shadowMap.enabled = profile.shadows;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -66,10 +66,11 @@ export class Stage {
     this.sky.setSunDirection(SUN_DIR);
 
     // نصف الكرة: سماء رملية فوق، حجر ظليل تحت. يقوم مقام الإضاءة المخبوزة.
-    this.hemi = new THREE.HemisphereLight(FOG_COLOR, PALETTE.stoneShadow, 1.15);
+    // شدّتها منخفضة عمدًا: الضوء الشحيح هو ما يجعل عمود الشمس حدثًا.
+    this.hemi = new THREE.HemisphereLight(FOG_COLOR, new THREE.Color(PALETTE.stoneShadow).multiplyScalar(0.5), 0.72);
     this.scene.add(this.hemi);
 
-    this.sun = new THREE.DirectionalLight(SUN_COLOR, 2.35);
+    this.sun = new THREE.DirectionalLight(SUN_COLOR, 3.4);
     this.sun.position.copy(SUN_DIR).multiplyScalar(120);
     this.sun.castShadow = profile.shadows;
     this.configureSunShadow();

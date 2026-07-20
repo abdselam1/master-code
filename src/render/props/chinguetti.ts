@@ -70,39 +70,43 @@ export function dryStone(rng: Rng, o: MasonryOpts): Placed[] {
     const d = o.depth * shrink;
     const y = ci * courseH + courseH / 2;
 
-    const nx = Math.max(1, Math.round(w / (courseH * 1.7)));
-    const nz = Math.max(1, Math.round(d / (courseH * 1.7)));
+    // الفاصل لا يقع فوق فاصل: نغيّر **عدد** الحجارة في المِدماك المتناوب
+    // بدل إزاحة الصفّ كلّه. الإزاحة تُخرج حجرًا خارج وجه البناء فيصير
+    // البناء أطباقًا مكدّسة، والرصف الشنقيطي وجهه مستوٍ وفواصله متبادلة.
+    const baseX = Math.max(1, Math.round(w / (courseH * 1.7)));
+    const baseZ = Math.max(1, Math.round(d / (courseH * 1.7)));
+    const nx = baseX > 1 && ci % 2 === 1 ? baseX + 1 : baseX;
+    const nz = baseZ > 1 && ci % 2 === 1 ? baseZ + 1 : baseZ;
     const sw = w / nx;
     const sd = d / nz;
-    // إزاحة المداميك المتناوبة — الفاصل لا يقع فوق فاصل
-    const offX = ci % 2 === 0 ? 0 : sw * 0.5;
 
     for (let iz = 0; iz < nz; iz++) {
       for (let ix = 0; ix < nx; ix++) {
         const edge = ix === 0 || ix === nx - 1 || iz === 0 || iz === nz - 1;
         if (hollow && !edge && nx > 2 && nz > 2) continue;
 
-        const x = -w / 2 + sw * (ix + 0.5) + offX;
-        if (x > w / 2 + sw * 0.05) continue;
+        const x = -w / 2 + sw * (ix + 0.5);
         const z = -d / 2 + sd * (iz + 0.5);
 
+        // الحجارة مرصوصة يدويًا: تتفاوت قليلًا وتتلامس. المبالغة في التفاوت
+        // تُخرج البناء من «حجر مشقوق» إلى «أطباق مكدّسة» — وهذا ما نتجنّبه.
         const g = irregularStone(
-          sw * (0.9 + rng() * 0.16),
-          courseH * (0.86 + rng() * 0.2),
-          sd * (0.9 + rng() * 0.16),
-          0.2
+          sw * (1.02 + rng() * 0.06),
+          courseH * (0.96 + rng() * 0.08),
+          sd * (1.02 + rng() * 0.06),
+          0.085
         );
         // الحجر الأعلى في المِدماك يضربه الضوء أكثر
         paint(g, stoneColor(rng, LIT, SHADE, lightness * (0.55 + t * 0.6)));
         out.push({
           geo: g,
           m: place(
-            x + (rng() - 0.5) * sw * 0.07,
-            y + (rng() - 0.5) * courseH * 0.1,
-            z + (rng() - 0.5) * sd * 0.07,
-            (rng() - 0.5) * 0.09,
+            x + (rng() - 0.5) * sw * 0.035,
+            y + (rng() - 0.5) * courseH * 0.045,
+            z + (rng() - 0.5) * sd * 0.035,
             (rng() - 0.5) * 0.05,
-            (rng() - 0.5) * 0.05
+            (rng() - 0.5) * 0.022,
+            (rng() - 0.5) * 0.022
           ),
         });
       }

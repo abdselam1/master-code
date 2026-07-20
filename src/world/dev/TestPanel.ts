@@ -27,13 +27,13 @@ function twelvePillars(): WorldEffect[] {
   const fx: WorldEffect[] = [];
   const count = 12;
   for (let i = 0; i < count; i++) {
-    const x = 13 - (i / (count - 1)) * 26;
+    const x = 17.5 - (i / (count - 1)) * 35;
     fx.push({
       t: 'place',
       what: 'amood',
       at: { x, y: 0, z: 24 },
       id: `tajriba-amood-${i}`,
-      meta: { height: 7.4, width: 1.55, seed: 900 + i * 7, inscribed: i % 3 === 0 },
+      meta: { height: 6.4 + (i % 3) * 0.9, width: 1.5, seed: 900 + i * 7, inscribed: i % 3 === 0 },
     });
   }
   return fx;

@@ -15,7 +15,7 @@ import type { Rng } from '../../core/rng';
  * حجر مشقوق: مكعّب أُزيحت زواياه إزاحة محدَّدة فصار غير منتظم.
  * الإزاحة مبنية على موضع الزاوية نفسها، فتتفق الرؤوس المتطابقة ويبقى الحجر مصمتًا.
  */
-export function irregularStone(w: number, h: number, d: number, rough = 0.16): THREE.BufferGeometry {
+export function irregularStone(w: number, h: number, d: number, rough = 0.09): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(w, h, d);
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const arr = pos.array as Float32Array;

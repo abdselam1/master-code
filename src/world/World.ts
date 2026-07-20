@@ -45,6 +45,8 @@ export class World implements EffectTarget {
   private readonly tweens = new TweenList();
   private readonly entities = new Map<string, LiveEntity>();
   private readonly shafts: LightShaft[] = [];
+  /** ما تضيفه المنطقة من زينة (سقف، حطام، سرد بيئي) — يُتلَف عند التفريغ */
+  private readonly decor: THREE.Object3D[] = [];
   private readonly tempLights: THREE.PointLight[] = [];
   private readonly gates = new Map<string, GateBuild>();
 
@@ -135,7 +137,18 @@ export class World implements EffectTarget {
       s.dispose();
     }
     this.shafts.length = 0;
-    for (const l of this.tempLights) this.stage.scene.remove(l);
+    // زينة المنطقة تُتلَف حقًّا: أشكالها ومَوادّها ملك لها وحدها،
+    // بخلاف أشكال الكيانات المشتركة في السجلّ. بلا هذا يتضخّم العرض
+    // عند كل دخول وخروج — وهو ما يكشفه اختبار الخمسين دخولًا.
+    for (const d of this.decor) {
+      this.stage.scene.remove(d);
+      disposeTree(d);
+    }
+    this.decor.length = 0;
+    for (const l of this.tempLights) {
+      this.stage.scene.remove(l);
+      l.dispose();
+    }
     this.tempLights.length = 0;
     this.bursts.clear();
     this.currentGate = null;
@@ -272,6 +285,7 @@ export class World implements EffectTarget {
 
   addDecor(object: THREE.Object3D): void {
     this.stage.scene.add(object);
+    this.decor.push(object);
   }
 
   // ── تحقيق EffectTarget ─────────────────────────────
@@ -631,6 +645,26 @@ export class World implements EffectTarget {
 
     this.stage.render(dt);
   }
+}
+
+/** يتلف أشكال ومواد شجرة كائنات بالكامل. */
+function disposeTree(root: THREE.Object3D): void {
+  const seenGeo = new Set<THREE.BufferGeometry>();
+  const seenMat = new Set<THREE.Material>();
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    if (o.geometry && !seenGeo.has(o.geometry)) {
+      seenGeo.add(o.geometry);
+      o.geometry.dispose();
+    }
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (m && !seenMat.has(m)) {
+        seenMat.add(m);
+        m.dispose();
+      }
+    }
+  });
 }
 
 /** ترجمة اسم الأثر البصري إلى نوع نفثة. بيانات لا كود. */

@@ -37,16 +37,26 @@ const PILLAR_X = 9.5;
 /** مواضع الألغاز الثلاثة على محور القاعة. */
 const KHATM_Z = [22, -2, -26];
 
+/**
+ * السقف باقٍ على ثلثي القاعة فقط. الثلث الأخير — حيث البوّابة المختومة —
+ * انهار سقفه بالكامل، فصار الفراغ فوقه سماءً مفتوحة تظهر فيها **المئذنة
+ * المربّعة** خلف البوّابة. هذه هي اللقطة التي تقول «شنقيط» بلا كلمة.
+ */
+const ROOF_BACK = -17;
+
 /** معرّفات الأعمدة المنقوشة — يسري فيها الصدى الضوئي. */
 const ECHO_IDS: string[] = [];
 
 export const kahfAlSada: GateBuild = {
   id: 'gate.ism',
   nameAr: 'بوابة الاسم — كهف الصَّدى',
-  spawnAt: { x: 0, y: 0, z: 40 },
-  spawnFacing: Math.PI,
-  fogDensity: 0.0135,
-  haze: 1.15,
+  // يدخل من المدخل ووجهه إلى البوّابة المختومة في آخر القاعة
+  spawnAt: { x: 0, y: 0, z: 36 },
+  spawnFacing: 0,
+  // ضباب أخفّ ممّا يبدو صوابًا للوهلة الأولى: لا بدّ أن ينجو **ظلّ المئذنة**
+  // من الغبار. الضباب يبتلع التفاصيل لا الظلال الخارجية الكبرى.
+  fogDensity: 0.0082,
+  haze: 1.1,
   actions: ['place', 'light', 'shape', 'open', 'emit', 'speak'],
 
   build(world: World): void {
@@ -56,10 +66,11 @@ export const kahfAlSada: GateBuild = {
 
     // ١) الأرض: أرضية القاعة مستوية، والرمل يزحف عليها من الخارج
     t.levelArea(-HALL_HALF_W - 3, HALL_HALF_W + 3, HALL_BACK - 6, HALL_FRONT + 10, 0, 16);
-    // كثيب يدخل من المدخل — الرمل يبتلع المدينة فعلًا
-    t.shape('raise', 0, HALL_FRONT + 4, 26, 5.2);
-    t.shape('raise', -14, HALL_FRONT - 6, 15, 2.1);
-    t.shape('raise', 15, HALL_FRONT - 12, 13, 1.5);
+    // كثيب يدخل من المدخل — الرمل يبتلع المدينة فعلًا.
+    // مركزه خارج القاعة كي يبقى ممرّ الدخول سالكًا ويبقى المنظر الافتتاحي مفتوحًا.
+    t.shape('raise', 0, HALL_FRONT + 18, 22, 5.4);
+    t.shape('raise', -17, HALL_FRONT + 2, 13, 1.9);
+    t.shape('raise', 16, HALL_FRONT - 2, 12, 1.4);
     // ركامات على أطراف القاعة تحت الجدران
     for (let z = HALL_BACK + 8; z < HALL_FRONT; z += 13) {
       t.shape('raise', -HALL_HALF_W + 3.5, z, 9, 1.5 + rng() * 0.9);
@@ -101,11 +112,12 @@ export const kahfAlSada: GateBuild = {
     // ٥) السقف المسطّح المنهار — جذوع نخل ظاهرة وثقوب يدخل منها الضوء
     world.addDecor(buildRoof(rng));
 
-    // ٦) أعمدة الضوء الثلاثة — هي الخريطة، ولا سهم ولا لافتة
+    // ٦) أعمدة الضوء — هي الخريطة، ولا سهم ولا لافتة.
+    // اثنان تحت ثقبَي السقف، والثالث عند حافّة الانهيار حيث تبدأ السماء.
     const shafts: Array<[number, number, number]> = [
       [0, 26, 1.0],
-      [-3, -4, 0.85],
-      [2, -30, 1.15],
+      [-3, 2, 0.9],
+      [3, ROOF_BACK + 1, 1.25],
     ];
     for (const s of shafts) {
       world.addShaft(
@@ -127,9 +139,17 @@ export const kahfAlSada: GateBuild = {
       world.spawn('misbah', { x: HALL_HALF_W - 2.6, y: 0, z: z - 9 }, { id: `misbah-n-${Math.round(z)}`, seed: 4243 });
     }
 
-    // ٩) خارج القاعة: المئذنة المربّعة — أيقونة العالم ومرجع الاتجاه
-    world.spawn('manara', { x: 31, y: 0, z: -74 }, { id: 'manara.kubra', height: 34, seed: 5150 });
-    world.spawn('manara', { x: -44, y: 0, z: -30 }, { id: 'manara.sughra', height: 21, seed: 5151 });
+    // ٩) خارج القاعة: المئذنة المربّعة — أيقونة العالم ومرجع الاتجاه.
+    // موضعها مقصود: ترتفع فوق الجدار وتُرى من ثقب السقف المنهار، فتقول
+    // للناظر في لقطة واحدة إنّ هذه شنقيط، بلا كلمة واحدة.
+    // بعيدة عمدًا: لا يظهر منها فوق أطلال الصدر إلا ثلثها الأعلى ببيضات
+    // النعام. الرهبة تأتي من أنها **هناك**، لا من أنها قريبة.
+    world.spawn('manara', { x: 17, y: 0, z: -106 }, { id: 'manara.kubra', height: 46, seed: 5150 });
+    world.spawn('manara', { x: -31, y: 0, z: -88 }, { id: 'manara.sughra', height: 31, seed: 5151 });
+    // أطلال بين البوّابة والمئذنة كي لا يكون البعد فراغًا
+    world.spawn('bayt', { x: -13, y: 0, z: -72 }, { id: 'bayt-far-1', width: 13, depth: 11, height: 7, rotY: 0.3, seed: 8301 });
+    world.spawn('bayt', { x: 26, y: 0, z: -84 }, { id: 'bayt-far-2', width: 15, depth: 12, height: 8, rotY: -0.5, seed: 8302 });
+    world.spawn('jidar', { x: -2, y: 0, z: -92 }, { id: 'jidar-far', length: 26, height: 11, thickness: 2, rotY: 0.12, seed: 4600 });
 
     // ١٠) بيوت نصف مدفونة تلوح خلف المدخل — مدينة لا مبنى
     const houses: Array<[number, number, number, number]> = [
@@ -237,11 +257,11 @@ function buildRoof(rng: () => number): THREE.Group {
     color: new THREE.Color(PALETTE.stone).multiplyScalar(0.62), roughness: 1, metalness: 0, flatShading: true,
   });
 
-  const holes: Array<[number, number]> = [[26, 8], [-4, 7.5], [-30, 9]];
+  const holes: Array<[number, number]> = [[26, 8], [2, 7.5]];
   const beamGeo = new THREE.CylinderGeometry(0.28, 0.33, HALL_HALF_W * 2 + 1.2, 7);
   beamGeo.rotateZ(Math.PI / 2);
 
-  for (let z = HALL_BACK + 3; z < HALL_FRONT + 4; z += 1.9) {
+  for (let z = ROOF_BACK; z < HALL_FRONT + 4; z += 1.9) {
     const inHole = holes.some((h) => Math.abs(z - h[0]) < h[1] * 0.5);
     if (inHole && rng() < 0.82) continue;
 
@@ -261,6 +281,16 @@ function buildRoof(rng: () => number): THREE.Group {
       s.receiveShadow = true;
       g.add(s);
     }
+  }
+
+  // حافّة الانهيار الكبرى: جذوع مقطوعة متدلّية حيث ينتهي السقف وتبدأ السماء
+  for (let i = 0; i < 9; i++) {
+    const len = 2.4 + rng() * 4.2;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.31, len, 6), wood);
+    b.position.set(-HALL_HALF_W + 2 + i * 4.6 + rng() * 1.4, ROOF_Y - len * 0.4, ROOF_BACK - rng() * 1.4);
+    b.rotation.set(1.15 + rng() * 0.5, rng() * 0.4 - 0.2, rng() * 0.4 - 0.2);
+    b.castShadow = true;
+    g.add(b);
   }
 
   // جذوع مكسورة متدلّية عند حواف الثقوب — الانهيار يجب أن يُرى
