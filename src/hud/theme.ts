@@ -102,7 +102,10 @@ const CSS = `
   position:absolute; inset:0; pointer-events:auto;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:26px; padding:30px;
-  background:radial-gradient(120% 90% at 50% 42%, ${rgba(PALETTE.night, 0.72)} 0%, ${rgba(PALETTE.night, 0.95)} 62%, ${rgba(0x050d1c, 0.99)} 100%);
+  /* حجاب شفيف عمدًا: القاعة تُرى من خلفه. الشاشة المعتمة كانت تُشعر اللاعب
+     أنه أمام وثيقة يقرؤها لا لعبة يدخلها — وهو أصل وصفها بـ«المزعجة». */
+  background:radial-gradient(120% 90% at 50% 42%, ${rgba(PALETTE.night, 0.28)} 0%, ${rgba(PALETTE.night, 0.62)} 62%, ${rgba(0x050d1c, 0.78)} 100%);
+  backdrop-filter:blur(2px);
   transition:opacity .5s ease, visibility .5s;
 }
 .alw-start__title{
@@ -115,10 +118,14 @@ const CSS = `
 }
 .alw-start__aim{
   font-size:clamp(16px, 2.4vw, 21px); line-height:2; max-width:min(88vw, 560px);
-  text-align:center; color:${rgba(PALETTE.sand, 0.9)};
+  text-align:center; color:${rgba(PALETTE.sand, 0.94)};
+  /* الحجاب صار شفيفًا، فالنصّ يحمي نفسه بظلّه لا بحجابٍ معتم خلفه */
+  text-shadow:0 2px 14px ${rgba(PALETTE.night, 0.95)};
 }
-.alw-start__keys{width:min(92vw, 430px); padding:16px 18px}
-.alw-start__foot{font-size:12.5px; color:${rgba(PALETTE.sand, 0.5)}}
+.alw-start__foot{
+  font-size:12.5px; color:${rgba(PALETTE.sand, 0.62)};
+  text-shadow:0 1px 10px ${rgba(PALETTE.night, 0.95)};
+}
 
 /* ── جدول المفاتيح ─────────────────────────────── */
 .alw-keys{display:flex; flex-direction:column; gap:2px}

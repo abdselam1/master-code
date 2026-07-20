@@ -5,11 +5,18 @@
  * ثلاثة أشياء لا رابع لها: اسم اللعبة، وجملة تقول ما الهدف، وزرّ يبدأ.
  * وزرّ «ابدأ» هو ما يطلب قفل المؤشّر — لأن اللاعب لا يعرف من تلقاء نفسه
  * أنّ عليه أن ينقر الشاشة كي ينظر، وهذه كانت أوّل عقبة اصطدم بها.
+ *
+ * ⚠️ كانت هذه الشاشة تعرض **جدول المفاتيح كلَّه** (خمسة عشر صفًّا) فوق حجابٍ
+ * معتم، فوصفها اللاعب بأنها «مزعجة جدًّا». والعلاج ليس زرَّ تخطٍّ — الزرّ
+ * يُخفي العرَض ويُبقي العلّة. العلاج أن يزول سببُ الإزعاج:
+ *   · لا جدول هنا. التعليم التدريجي يعلّم المفتاح **حين يُحتاج إليه**،
+ *     في العالم لا في لوح نصّي، ومفتاح H يعرض الجدول كاملًا وقت يشاء.
+ *   · الحجاب شفيف: يرى اللاعب القاعة من خلفه، فيعرف أنه في لعبة لا في وثيقة.
+ *   · نقرةٌ في أي موضع تبدأ، لا في الزرّ وحده.
  */
 
 import { el, setShown } from './theme';
 import type { BindingRow } from './bindings';
-import { buildKeysView } from './ControlsPanel';
 
 export interface StartScreen {
   root: HTMLElement;
@@ -19,7 +26,8 @@ export interface StartScreen {
 }
 
 export interface StartScreenOpts {
-  rows: BindingRow[];
+  /** لم تعد تُعرض هنا — يعرضها لوح H. أُبقيت كي لا يتغيّر نداء التركيب. */
+  rows?: BindingRow[];
   touch: boolean;
   /** رأى اللاعب هذه الشاشة من قبل — يتغيّر نصّ الزرّ */
   returning: boolean;
@@ -40,10 +48,6 @@ export function mountStartScreen(host: HTMLElement, opts: StartScreenOpts): Star
   root.appendChild(el('div', 'alw-start__rule'));
   root.appendChild(el('p', 'alw-start__aim', AIM));
 
-  const keys = el('div', 'alw-panel alw-start__keys');
-  keys.appendChild(buildKeysView(opts.rows, opts.touch));
-  root.appendChild(keys);
-
   const btn = el('button', 'alw-btn alw-btn--lg', opts.returning ? 'تابِع' : 'ابدأ');
   btn.type = 'button';
   root.appendChild(btn);
@@ -53,8 +57,8 @@ export function mountStartScreen(host: HTMLElement, opts: StartScreenOpts): Star
       'p',
       'alw-start__foot',
       opts.touch
-        ? 'الشاشة تُدار باللمس. المسّ «ابدأ» لتدخل.'
-        : 'بنقرك «ابدأ» يلتقط المؤشّرُ نظرَك. اضغط Esc متى شئت لتحرّره، وH للشرح.'
+        ? 'تُدار باللمس: عصا المشي يسارًا، والنظر يمينًا.'
+        : 'المفاتيح تُشرَح لك أوّلًا بأوّل. وللجدول كاملًا: H في أي وقت.'
     )
   );
 
@@ -79,12 +83,17 @@ export function mountStartScreen(host: HTMLElement, opts: StartScreenOpts): Star
     },
   };
 
-  btn.addEventListener('click', (ev) => {
+  const start = (ev: Event): void => {
     ev.stopPropagation();
+    if (!open) return;
     api.dismiss();
     opts.onStart();
-  });
-  root.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+  };
+
+  // نقرةٌ في أي موضع تبدأ — لا في الزرّ وحده. الزرّ يبقى لأنه يقول ما يحدث،
+  // ولأنه ما يصل إليه من يتنقّل بلوحة المفاتيح.
+  btn.addEventListener('click', start);
+  root.addEventListener('pointerdown', start);
 
   host.appendChild(root);
   return api;
