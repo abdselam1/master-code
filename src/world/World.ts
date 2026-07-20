@@ -615,6 +615,8 @@ export class World implements EffectTarget {
   private fixed(step: number): void {
     this.tick++;
     this.input.update();
+    this.scribe.hastened = this.input.hastened;
+    this.scribe.turnInput = this.input.turnAxis;
     this.scribe.step(step * this.timeScale);
   }
 

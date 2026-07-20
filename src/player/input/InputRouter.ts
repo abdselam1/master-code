@@ -42,9 +42,23 @@ export class InputRouter {
       x /= len;
       z /= len;
     }
-    const boost = this.keyboard.hastened ? 1.85 : 1;
-    const intent: InputIntent = { i: 'move', dir: { x: x * boost, y: 0, z: z * boost } };
+    // ⚠️ لا مضاعفة هنا: الركض يُطبَّق في `Scribe` على سقف السرعة لا على الاتجاه،
+    // وإلّا ضُوعِف مرّتين. الاتجاه يبقى مُوحَّدًا دائمًا.
+    const intent: InputIntent = { i: 'move', dir: { x, y: 0, z } };
     this.sink(intent);
+  }
+
+  /** هل ضغط الركض؟ يقرؤه `World` كل إطار. */
+  get hastened(): boolean {
+    return this.keyboard.hastened;
+  }
+
+  /**
+   * محور الالتفات (رادِيان/ثانية) — لالتفات البدن بلا فأرة ولا قفل مؤشّر.
+   * 🅲 الوكيل ٣: هذا هو المكان الذي تُوصَل فيه مفاتيح الالتفات وعصا اليد اليمنى.
+   */
+  get turnAxis(): number {
+    return this.keyboard.turnAxis();
   }
 
   requestLook(): void {

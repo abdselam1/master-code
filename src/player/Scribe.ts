@@ -1,27 +1,33 @@
 /**
- * النَّاقِش — حركة اللاعب والكاميرا.
- * 🅰️ الوكيل ١
+ * النَّاقِش — حركة اللاعب.
+ * 🅰️ الوكيل ١ (منسّق فقط)
+ *
+ * ⚠️ **هذا الملف مجمّد.** لا يعدّله وكيل. صار منسّقًا رفيعًا يجمع ثلاث قطع
+ * يملك كلَّ واحدة منها وكيلٌ في ملفّها:
+ *   · الهيئة   → `src/player/body/NaqishBody.ts`   (الوكيل ١)
+ *   · الاصطدام → `src/world/Colliders.ts`          (الوكيل ٢)
+ *   · الكاميرا → `src/player/CameraRig.ts`         (الوكيل ٣)
+ * العقود بينها في `src/player/seams.ts`.
  *
  * المقياس واقعي: وحدة = متر، وارتفاع العين ١٫٦ — شرط جاهزية الواقع الافتراضي.
- * المنظور الثالث افتراضيًا مع تبديل للأول (وهو الوضع الإجباري في النظّارة).
- *
- * الهيئة: **ملامح وجه غير مفصّلة** — درّاعة شنقيطية واسعة ولثام.
- * ضابط شرعي وفنّي معًا (الكتاب المرجعي §3، التوجيه الفني §5).
  */
 
 import * as THREE from 'three';
 import type { InputIntent, Vec3 } from '@contracts';
-import { PALETTE } from '../render/palette';
 import type { Terrain } from '../world/Terrain';
+import { NaqishBody, EYE_HEIGHT } from './body/NaqishBody';
+import { OrbitRig } from './CameraRig';
+import type { CameraRig, CameraSubject, Collider, PlayerBody } from './seams';
 
-const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 3.4;
 const ACCEL = 14;
 const PITCH_LIMIT = Math.PI / 2 - 0.06;
+/** نصف قطر كبسولة اللاعب بالمتر */
+const BODY_RADIUS = 0.34;
 
 export type ViewMode = 'third' | 'first';
 
-export class Scribe {
+export class Scribe implements CameraSubject {
   readonly object = new THREE.Group();
   readonly position = new THREE.Vector3(0, 0, 0);
 
@@ -32,19 +38,43 @@ export class Scribe {
   /** مسافة الكاميرا في المنظور الثالث */
   orbit = 5.4;
 
+  /** التفاف البدن بالمفاتيح (رادِيان/ثانية) — يضعه موجّه المدخلات */
+  turnInput = 0;
+  /** هل يركض؟ يضعه موجّه المدخلات */
+  hastened = false;
+
+  readonly body: PlayerBody;
+  readonly rig: CameraRig;
+
+  private collider: Collider | null = null;
   private readonly velocity = new THREE.Vector3();
   private readonly wish = new THREE.Vector3();
   private readonly terrain: Terrain;
   private bob = 0;
   private lastFootstep = 0;
+  private clock = 0;
 
   /** يُستدعى عند كل خطوة قدم — يلتقطه العالم ليطلب صوتًا. */
   onFootstep: ((at: THREE.Vector3) => void) | null = null;
+  /** يُستدعى حين يصطدم البدن بحجر — للصوت والغبار. */
+  onBump: ((at: THREE.Vector3, nx: number, nz: number) => void) | null = null;
 
   constructor(terrain: Terrain) {
     this.terrain = terrain;
+    this.body = new NaqishBody();
+    this.rig = new OrbitRig((x, z) => this.terrain.heightAt(x, z));
     this.object.name = 'naqish';
-    this.buildBody();
+    this.object.add(this.body.object);
+  }
+
+  /** يربط حاجز العالم. يستدعيه `World` بعد تركيب المنطقة. */
+  setCollider(collider: Collider | null): void {
+    this.collider = collider;
+    this.rig.setCollider(collider);
+  }
+
+  get planarSpeed(): number {
+    return Math.hypot(this.velocity.x, this.velocity.z);
   }
 
   // ── النيّات ─────────────────────────────
@@ -65,7 +95,7 @@ export class Scribe {
 
   toggleView(): void {
     this.view = this.view === 'third' ? 'first' : 'third';
-    this.object.visible = this.view === 'third';
+    this.body.object.visible = this.view === 'third';
   }
 
   teleport(at: Vec3, facing = 0): void {
@@ -77,7 +107,11 @@ export class Scribe {
   // ── الخطوة الثابتة ─────────────────────────────
 
   step(dt: number): void {
-    // الاتجاه محسوب من زاوية النظر — الأمام دائمًا حيث ينظر
+    this.clock += dt;
+
+    // الالتفات بالمفاتيح يدير زاوية النظر نفسها — فيعمل بلا فأرة ولا قفل مؤشّر
+    if (this.turnInput !== 0) this.yaw += this.turnInput * dt;
+
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
     const fx = -sin;
@@ -85,31 +119,56 @@ export class Scribe {
     const rx = cos;
     const rz = -sin;
 
+    const speedCap = WALK_SPEED * (this.hastened ? 1.85 : 1);
     const target = new THREE.Vector3(
-      (fx * -this.wish.z + rx * this.wish.x) * WALK_SPEED,
+      (fx * -this.wish.z + rx * this.wish.x) * speedCap,
       0,
-      (fz * -this.wish.z + rz * this.wish.x) * WALK_SPEED
+      (fz * -this.wish.z + rz * this.wish.x) * speedCap
     );
 
     this.velocity.lerp(target, Math.min(1, ACCEL * dt));
     if (this.velocity.lengthSq() < 1e-5) this.velocity.set(0, 0, 0);
 
-    this.position.x += this.velocity.x * dt;
-    this.position.z += this.velocity.z * dt;
+    // الحركة المرجوّة ثم حلّها ضد الحجر — الحجر يصدّ، واللاعب ينزلق عليه
+    const wantX = this.position.x + this.velocity.x * dt;
+    const wantZ = this.position.z + this.velocity.z * dt;
 
-    const ground = this.terrain.heightAt(this.position.x, this.position.z);
+    if (this.collider) {
+      const r = this.collider.resolveXZ(
+        this.position.x, this.position.z, wantX, wantZ, BODY_RADIUS, this.position.y
+      );
+      if (r.hit) {
+        // امتصاص المركّبة العمودية على السطح حتى لا يرتدّ ولا يهتزّ
+        const dot = this.velocity.x * r.nx + this.velocity.z * r.nz;
+        if (dot < 0) {
+          this.velocity.x -= r.nx * dot;
+          this.velocity.z -= r.nz * dot;
+        }
+        this.onBump?.(this.position, r.nx, r.nz);
+      }
+      this.position.x = r.x;
+      this.position.z = r.z;
+    } else {
+      this.position.x = wantX;
+      this.position.z = wantZ;
+    }
+
+    const ground = this.collider?.standHeight?.(this.position.x, this.position.z, this.position.y)
+      ?? this.terrain.heightAt(this.position.x, this.position.z);
     this.position.y += (ground - this.position.y) * Math.min(1, 12 * dt);
 
-    // البدن يلتفت إلى وجهة السير لا إلى وجهة النظر — أكثر ثقلًا وواقعية
-    const speed = Math.hypot(this.velocity.x, this.velocity.z);
-    if (speed > 0.25) {
-      const facing = Math.atan2(this.velocity.x, this.velocity.z);
-      const cur = this.object.rotation.y;
-      let diff = facing - cur;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      this.object.rotation.y = cur + diff * Math.min(1, 9 * dt);
+    // البدن يلتفت إلى وجهة السير، فإن وقف التفت إلى وجهة النظر
+    const speed = this.planarSpeed;
+    const facing = speed > 0.25 ? Math.atan2(this.velocity.x, this.velocity.z) : this.yaw + Math.PI;
+    const cur = this.object.rotation.y;
+    let diff = facing - cur;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const turnLerp = Math.min(1, (speed > 0.25 ? 9 : 5) * dt);
+    this.object.rotation.y = cur + diff * turnLerp;
+    const turnRate = dt > 0 ? (diff * turnLerp) / dt : 0;
 
+    if (speed > 0.25) {
       this.bob += speed * dt;
       if (this.bob - this.lastFootstep > 1.05) {
         this.lastFootstep = this.bob;
@@ -118,97 +177,33 @@ export class Scribe {
     }
 
     this.object.position.copy(this.position);
+
+    // الهيئة تُحرَّك بعد الموضع — لا قرار فيها، كلّه مشتقّ
+    this.body.update({
+      speed,
+      maxSpeed: WALK_SPEED,
+      hastened: this.hastened,
+      forward: -this.wish.z,
+      strafe: this.wish.x,
+      turnRate,
+      grounded: true,
+      clock: this.clock,
+    }, dt);
   }
 
   /** موضع العين — نقطة التصوير في المنظور الأول ومركز المدار في الثالث. */
   eye(out = new THREE.Vector3()): THREE.Vector3 {
-    return out.set(this.position.x, this.position.y + EYE_HEIGHT, this.position.z);
+    return out.set(this.position.x, this.position.y + this.body.eyeHeight(), this.position.z);
   }
 
-  /** يضع الكاميرا. الكاميرا لا تحسب شيئًا بنفسها — النَّاقِش يقودها. */
+  /** يضع الكاميرا. الكاميرا لا تحسب شيئًا بنفسها — الحامل يقودها. */
   driveCamera(camera: THREE.PerspectiveCamera, dt: number): void {
-    const eye = this.eye();
-    const dir = new THREE.Vector3(
-      -Math.sin(this.yaw) * Math.cos(this.pitch),
-      Math.sin(this.pitch),
-      -Math.cos(this.yaw) * Math.cos(this.pitch)
-    );
-
-    if (this.view === 'first') {
-      camera.position.lerp(eye, Math.min(1, 22 * dt));
-      camera.lookAt(eye.clone().add(dir));
-      return;
-    }
-
-    const wanted = eye.clone().addScaledVector(dir, -this.orbit).add(new THREE.Vector3(0, 0.55, 0));
-    // لا تدخل الكاميرا في الرمل أبدًا
-    const floor = this.terrain.heightAt(wanted.x, wanted.z) + 0.9;
-    if (wanted.y < floor) wanted.y = floor;
-
-    camera.position.lerp(wanted, Math.min(1, 11 * dt));
-    camera.lookAt(eye.clone().addScaledVector(dir, 2.2));
-  }
-
-  // ── الهيئة ─────────────────────────────
-
-  /**
-   * درّاعة واسعة تخفي القوام، ولثام يغطّي الوجه.
-   * لا ملامح — ظلّ خارجي مهيب فقط.
-   */
-  private buildBody(): void {
-    const cloth = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(PALETTE.sand).lerp(new THREE.Color(0xffffff), 0.28),
-      roughness: 0.95,
-      metalness: 0,
-      flatShading: true,
-    });
-    const dark = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(PALETTE.stoneShadow).multiplyScalar(0.85),
-      roughness: 1,
-      metalness: 0,
-      flatShading: true,
-    });
-
-    // الدرّاعة: مخروط مقطوع واسع من الأسفل
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.62, 1.36, 9, 1), cloth);
-    robe.position.y = 0.68;
-    robe.castShadow = true;
-    this.object.add(robe);
-
-    // الكتفان والذراعان تحت القماش — كتلة واحدة
-    const shoulders = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.34, 9), cloth);
-    shoulders.position.y = 1.42;
-    shoulders.castShadow = true;
-    this.object.add(shoulders);
-
-    // الرأس: كتلة مظلّلة بلا ملامح، يلفّها اللثام
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), dark);
-    head.position.y = 1.66;
-    head.castShadow = true;
-    this.object.add(head);
-
-    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.075, 6, 12), cloth);
-    turban.rotation.x = Math.PI / 2;
-    turban.position.y = 1.72;
-    turban.castShadow = true;
-    this.object.add(turban);
-
-    // ذيل اللثام — قماش طويل ممتاز بصريًا في الريح
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.03), cloth);
-    tail.position.set(0.1, 1.36, 0.16);
-    tail.rotation.z = 0.18;
-    tail.castShadow = true;
-    this.object.add(tail);
+    this.rig.drive(camera, this, dt);
   }
 
   dispose(): void {
-    this.object.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
-        o.geometry.dispose();
-        (o.material as THREE.Material).dispose();
-      }
-    });
+    this.body.dispose();
   }
 }
 
-export { EYE_HEIGHT };
+export { EYE_HEIGHT, BODY_RADIUS };

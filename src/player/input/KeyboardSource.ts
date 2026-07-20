@@ -11,15 +11,24 @@ import type { InputIntent } from '@contracts';
 
 export type IntentSink = (intent: InputIntent) => void;
 
+/** محاور مستمرّة — تُقرأ كل إطار، لا تُبثّ كنيّة لحظية. */
+type Axis = 'axis+z' | 'axis-z' | 'axis+x' | 'axis-x' | 'turn+' | 'turn-';
+
+/** سرعة الالتفات بالمفاتيح — رادِيان/ثانية. */
+const TURN_SPEED = 2.1;
+
 /** خريطة المفاتيح — بيانات لا كود، سهلة التغيير. */
-const BINDINGS: Record<string, InputIntent | 'axis+z' | 'axis-z' | 'axis+x' | 'axis-x'> = {
-  KeyW: 'axis-z', ArrowUp: 'axis-z',
-  KeyS: 'axis+z', ArrowDown: 'axis+z',
-  KeyA: 'axis-x', ArrowLeft: 'axis-x',
-  KeyD: 'axis+x', ArrowRight: 'axis+x',
+const BINDINGS: Record<string, InputIntent | Axis> = {
+  KeyW: 'axis-z', KeyS: 'axis+z',
+  KeyA: 'axis-x', KeyD: 'axis+x',
+  // الأسهم يمينًا ويسارًا **تلتفت** لا تتزحلق — هذا ما كان ناقصًا،
+  // ومن غيره لا يستطيع اللاعب الالتفات إلّا بقفل المؤشّر.
+  ArrowUp: 'axis-z', ArrowDown: 'axis+z',
+  ArrowLeft: 'turn-', ArrowRight: 'turn+',
+  KeyQ: 'turn-', KeyE: 'turn+',
   Enter: { i: 'confirm' },
   Escape: { i: 'cancel' },
-  KeyE: { i: 'interact' },
+  KeyF: { i: 'interact' },
   Space: { i: 'interact' },
   KeyT: { i: 'openTablet' },
   Digit1: { i: 'useSlot', slot: 1 },
@@ -75,6 +84,18 @@ export class KeyboardSource {
       z /= len;
     }
     return { x, z };
+  }
+
+  /** محور الالتفات المستمرّ بالرادِيان/ثانية — موجب يمينًا. */
+  turnAxis(): number {
+    let t = 0;
+    for (const code of this.held) {
+      const b = BINDINGS[code];
+      if (b === 'turn+') t += 1;
+      else if (b === 'turn-') t -= 1;
+    }
+    // الالتفات في اصطلاح المشهد: زيادة yaw تدير يسارًا، فنعكس الإشارة
+    return -t * TURN_SPEED;
   }
 
   private readonly onDown = (ev: Event): void => {
