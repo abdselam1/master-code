@@ -208,7 +208,7 @@ Web Worker + Pyodide + بروتوكول رسائل. نفّذ `2 + 2` وأعد ا
 for i in range(12):
     ضع("hajar", i, 0)
 ```
-**المخرَج:** `CastResult` جاهز لتسليمه للوكيل ١. **هذه أول تعويذة حقيقية في اللعبة.**
+**المخرَج:** `InscribeResult` جاهز لتسليمه للوكيل ١. **هذا أول نَقْش حقيقي في اللعبة.**
 
 ### المهمة ٣ — مترجم الوَصْم
 جدول أنماط لأول ١٠ أخطاء (`SyntaxError`, `NameError`, `TypeError`, `IndentationError`, `IndexError`, `KeyError`, `ZeroDivisionError`, `AttributeError`, `ValueError`, timeout) بنصوص عربية مؤقتة + اختبارات.
