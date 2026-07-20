@@ -117,9 +117,21 @@ export class EntityRegistry {
 
     const g = new THREE.Group();
     g.name = kind;
-    if (parts.stone) g.add(this.mesh(parts.stone, this.materials.stone, true));
-    if (parts.wood) g.add(this.mesh(parts.wood, this.materials.wood, true));
-    if (parts.frond) g.add(this.mesh(parts.frond, this.materials.frond, false));
+    if (parts.stone) {
+      const m = this.mesh(parts.stone, this.materials.stone, true);
+      m.name = 'hajar';
+      g.add(m);
+    }
+    if (parts.wood) {
+      const m = this.mesh(parts.wood, this.materials.wood, true);
+      m.name = 'khashab';
+      g.add(m);
+    }
+    if (parts.frond) {
+      const m = this.mesh(parts.frond, this.materials.frond, false);
+      m.name = 'saaf';
+      g.add(m);
+    }
     if (parts.glow) {
       const m = this.mesh(parts.glow, this.materials.emberGlow, false);
       m.name = 'wahaj';
