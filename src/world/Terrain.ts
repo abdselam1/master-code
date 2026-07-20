@@ -152,6 +152,35 @@ export class Terrain {
     this.dirty = true;
   }
 
+  /**
+   * تسوية مستطيل إلى منسوب محدَّد مع حافّة متدرّجة.
+   * تستعملها المناطق عند التركيب: أرض القاعة مستوية، والرمل يزحف على أطرافها.
+   */
+  levelArea(minX: number, maxX: number, minZ: number, maxZ: number, y: number, feather = 8): void {
+    const c0 = Math.max(0, Math.floor((minX - feather + this.half) / this.step));
+    const c1 = Math.min(this.cols - 1, Math.ceil((maxX + feather + this.half) / this.step));
+    const r0 = Math.max(0, Math.floor((minZ - feather + this.half) / this.step));
+    const r1 = Math.min(this.cols - 1, Math.ceil((maxZ + feather + this.half) / this.step));
+
+    for (let row = r0; row <= r1; row++) {
+      const wz = -this.half + row * this.step;
+      for (let col = c0; col <= c1; col++) {
+        const wx = -this.half + col * this.step;
+        // المسافة خارج المستطيل (صفر داخله)
+        const dx = Math.max(minX - wx, 0, wx - maxX);
+        const dz = Math.max(minZ - wz, 0, wz - maxZ);
+        const dist = Math.hypot(dx, dz);
+        if (dist > feather) continue;
+        const t = 1 - dist / feather;
+        const w = t * t * (3 - 2 * t);
+        const i = row * this.cols + col;
+        const cur = this.heights[i] ?? 0;
+        this.heights[i] = cur + (y - cur) * w;
+      }
+    }
+    this.dirty = true;
+  }
+
   /** يعيد الرمل إلى صورته الأولى — نفس البذرة، نفس الكثبان. */
   reset(): void {
     this.heights.set(this.base);

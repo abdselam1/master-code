@@ -13,6 +13,8 @@ export interface GateBuild {
   build(world: World): void;
   /** يُستدعى عند الرجوع — لإعادة ما لا يُعاد تلقائيًا. */
   restore?(world: World): void;
+  /** نبض المنطقة الحيّ — يُستدعى كل إطار ما دامت محمَّلة. */
+  update?(world: World, dt: number): void;
   spawnAt: Vec3;
   spawnFacing?: number;
   fogDensity?: number;

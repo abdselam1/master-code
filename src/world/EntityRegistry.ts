@@ -133,8 +133,12 @@ export class EntityRegistry {
       g.add(m);
     }
     if (parts.glow) {
-      const m = this.mesh(parts.glow, this.materials.emberGlow, false);
+      // كيان يريد وهجًا خاصًّا به (نبض، صدى ضوئي) يأخذ نسخة مادّة مستقلّة
+      const own = props['ownGlow'] === true;
+      const mat = own ? this.materials.emberGlow.clone() : this.materials.emberGlow;
+      const m = this.mesh(parts.glow, mat, false);
       m.name = 'wahaj';
+      m.userData['own'] = own;
       g.add(m);
     }
     return { object: g, parts, def };

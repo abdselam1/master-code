@@ -532,10 +532,21 @@ export class World implements EffectTarget {
     }, () => this.hardRemove(ent.id)));
   }
 
+  /** شدّة وهج كيان: 0 مطفأ · 0٫55 نائم · >1٫6 مستيقظ. */
+  setGlow(id: string, strength: number): void {
+    const ent = this.entities.get(id);
+    if (ent) this.applyGlow(ent, strength);
+  }
+
   private applyGlow(ent: LiveEntity, strength: number): void {
     const g = ent.object.getObjectByName('wahaj');
     if (!(g instanceof THREE.Mesh)) return;
-    g.material = strength > 1.6 ? this.materials.glow : this.materials.emberGlow;
+    if (g.userData['own'] === true) {
+      const m = g.material as THREE.MeshBasicMaterial;
+      m.color.set(PALETTE.glow).multiplyScalar(Math.max(0, strength));
+    } else {
+      g.material = strength > 1.6 ? this.materials.glow : this.materials.emberGlow;
+    }
     g.visible = strength > 0.01;
   }
 
@@ -602,6 +613,7 @@ export class World implements EffectTarget {
     this.bursts.update(scaled);
     this.dust.update(scaled, this.stage.camera);
     for (const s of this.shafts) s.update(scaled);
+    this.currentGate?.update?.(this, scaled);
 
     this.scribe.driveCamera(this.stage.camera, dt);
     this.stage.followShadow(this.scribe.position);
